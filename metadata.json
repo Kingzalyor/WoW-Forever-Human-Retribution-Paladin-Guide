@@ -1,0 +1,6 @@
+{
+  "name": "WoW Forever: Human Paladin — Adventure Prep Hub",
+  "description": "Interactive Adventure Preparation checklist, CVars quick-copy console, Northshire Valley quest loop, and Lv 6–15 Paladin roadmap for WoW: Forever (2026).",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
