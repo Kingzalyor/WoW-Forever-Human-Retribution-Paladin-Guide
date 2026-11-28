@@ -3,22 +3,18 @@ import { createCustomCvarEntry } from './cvarsLogic';
 import { CURRENT_PATCH } from './overviewLogic';
 
 export const BACKUP_APP_ID = 'wow-forever-paladin-hub';
-export const BACKUP_SCHEMA_VERSION = 1;
+export const BACKUP_SCHEMA_VERSION = 2;
 
 export interface CompanionBackupPayload {
   app: typeof BACKUP_APP_ID;
   schemaVersion: number;
   patch: string;
   exportedAt: string;
-  prepCheckedIds: string[];
-  loreReadEraIds: string[];
   levelingCompletedStepIds: string[];
   customCvars: CvarEntry[];
 }
 
 export interface BackupValidationSets {
-  validPrepIds: Set<string>;
-  validEraIds: Set<string>;
   validStepIds: Set<string>;
 }
 
@@ -26,14 +22,10 @@ export type ParseBackupResult =
   | {
       ok: true;
       data: {
-        prepCheckedIds?: string[];
-        loreReadEraIds?: string[];
         levelingCompletedStepIds?: string[];
         customCvars?: CvarEntry[];
       };
       summary: {
-        prepCount: number;
-        loreCount: number;
         levelingCount: number;
         customCvarCount: number;
       };
@@ -44,10 +36,8 @@ export type ParseBackupResult =
     };
 
 export function buildBackupPayload(input: {
-  prepCheckedIds: string[];
-  loreReadEraIds: string[];
   levelingCompletedStepIds: string[];
-  customCvars: CvarEntry[];
+  customCvars?: CvarEntry[];
   exportedAt?: string;
 }): CompanionBackupPayload {
   return {
@@ -55,10 +45,8 @@ export function buildBackupPayload(input: {
     schemaVersion: BACKUP_SCHEMA_VERSION,
     patch: CURRENT_PATCH,
     exportedAt: input.exportedAt ?? new Date().toISOString(),
-    prepCheckedIds: [...input.prepCheckedIds],
-    loreReadEraIds: [...input.loreReadEraIds],
     levelingCompletedStepIds: [...input.levelingCompletedStepIds],
-    customCvars: input.customCvars.map((entry) => ({ ...entry })),
+    customCvars: (input.customCvars ?? []).map((entry) => ({ ...entry })),
   };
 }
 
@@ -131,27 +119,16 @@ export function parseBackupJson(
 
   const obj = parsed as Record<string, unknown>;
   const hasAnySection =
-    'prepCheckedIds' in obj ||
-    'loreReadEraIds' in obj ||
-    'levelingCompletedStepIds' in obj ||
-    'customCvars' in obj;
+    'levelingCompletedStepIds' in obj || 'customCvars' in obj;
 
   if (!hasAnySection) {
     return {
       ok: false,
       error:
-        'ไม่พบข้อมูลของแอปในไฟล์ JSON (ต้องมีอย่างน้อย prepCheckedIds, loreReadEraIds, levelingCompletedStepIds หรือ customCvars)',
+        'ไม่พบข้อมูลความคืบหน้า Lv 1–5 Guide ในไฟล์ JSON (ต้องมีอย่างน้อย levelingCompletedStepIds หรือ customCvars)',
     };
   }
 
-  const prepCheckedIds =
-    'prepCheckedIds' in obj
-      ? filterValidUniqueIds(obj.prepCheckedIds, sets.validPrepIds)
-      : undefined;
-  const loreReadEraIds =
-    'loreReadEraIds' in obj
-      ? filterValidUniqueIds(obj.loreReadEraIds, sets.validEraIds)
-      : undefined;
   const levelingCompletedStepIds =
     'levelingCompletedStepIds' in obj
       ? filterValidUniqueIds(obj.levelingCompletedStepIds, sets.validStepIds)
@@ -162,14 +139,10 @@ export function parseBackupJson(
   return {
     ok: true,
     data: {
-      prepCheckedIds,
-      loreReadEraIds,
       levelingCompletedStepIds,
       customCvars,
     },
     summary: {
-      prepCount: prepCheckedIds?.length ?? 0,
-      loreCount: loreReadEraIds?.length ?? 0,
       levelingCount: levelingCompletedStepIds?.length ?? 0,
       customCvarCount: customCvars?.length ?? 0,
     },

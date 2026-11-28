@@ -3,19 +3,15 @@ import { useRef, useState, type ChangeEvent } from 'react';
 import type { ParseBackupResult } from '../utils/backupLogic';
 
 interface JsonBackupPanelProps {
-  prepCount: number;
-  loreCount: number;
   levelingCount: number;
-  customCvarsCount: number;
+  levelingTotal: number;
   onExportJson: () => void;
   onImportJsonText: (rawText: string) => ParseBackupResult;
 }
 
 export function JsonBackupPanel({
-  prepCount,
-  loreCount,
   levelingCount,
-  customCvarsCount,
+  levelingTotal,
   onExportJson,
   onImportJsonText,
 }: JsonBackupPanelProps) {
@@ -35,7 +31,7 @@ export function JsonBackupPanel({
       if (result.ok) {
         setStatus({
           type: 'success',
-          message: `นำเข้าข้อมูลสำเร็จ: Prep ${result.summary.prepCount} · Lore ${result.summary.loreCount} · Lv 1–5 ${result.summary.levelingCount} · Custom CVars ${result.summary.customCvarCount}`,
+          message: `นำเข้าข้อมูลสำเร็จ: Lv 1–5 Guide ${result.summary.levelingCount} / ${levelingTotal} steps`,
         });
       } else {
         setStatus({
@@ -66,12 +62,12 @@ export function JsonBackupPanel({
             <span>JSON File Backup &amp; Restore</span>
           </div>
           <h2 className="font-display text-base font-bold text-slate-100 sm:text-lg">
-            Export / Import Configuration &amp; Progress (.json)
+            Export / Import Lv 1–5 Progression (.json)
           </h2>
           <p className="text-xs leading-relaxed text-slate-300 sm:text-sm">
-            สำรองหรือย้ายข้อมูลความคืบหน้าทั้งหมดและ Custom CVars ข้ามเบราว์เซอร์หรือเครื่องด้วยไฟล์ JSON (
+            สำรองหรือย้ายข้อมูลความคืบหน้าของ Lv 1–5 Guide ข้ามเบราว์เซอร์หรือเครื่องด้วยไฟล์ JSON (
             <span className="font-mono-code tabular-nums text-amber-200">
-              {prepCount} Prep · {loreCount} Lore · {levelingCount} Lv 1–5 · {customCvarsCount} Custom CVars
+              {levelingCount} / {levelingTotal} Lv 1–5 steps
             </span>
             )
           </p>
@@ -88,48 +84,47 @@ export function JsonBackupPanel({
               });
             }}
             data-testid="export-json-button"
-            className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-blue-500 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
+            className="inline-flex items-center gap-2 rounded-lg border border-amber-400/40 bg-amber-400/15 px-4 py-2 text-xs font-semibold text-amber-200 transition-colors hover:bg-amber-400/25 hover:text-amber-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 whitespace-nowrap"
           >
             <Download className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
             <span>Export JSON</span>
           </button>
 
-          <input
-            ref={fileInputRef}
-            type="file"
-            accept=".json,application/json"
-            onChange={handleFileChange}
-            aria-label="Import JSON backup file"
-            data-testid="import-json-input"
-            className="hidden"
-          />
-
           <button
             type="button"
             onClick={() => fileInputRef.current?.click()}
             data-testid="import-json-button"
-            className="inline-flex items-center gap-2 rounded-lg border border-slate-700 bg-[#0c1324] px-4 py-2 text-xs font-semibold text-slate-200 transition-colors hover:border-amber-400/60 hover:text-amber-200 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
+            className="inline-flex items-center gap-2 rounded-lg border border-blue-500/40 bg-blue-600/20 px-4 py-2 text-xs font-semibold text-blue-200 transition-colors hover:bg-blue-600/35 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 whitespace-nowrap"
           >
             <Upload className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
             <span>Import JSON</span>
           </button>
+
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept="application/json,.json"
+            onChange={handleFileChange}
+            data-testid="import-json-input"
+            className="hidden"
+          />
         </div>
       </div>
 
       {status && (
         <div
-          role={status.type === 'error' ? 'alert' : 'status'}
+          role="status"
           data-testid="json-backup-status"
-          className={`mt-4 flex items-start gap-2 rounded-lg border px-3.5 py-2.5 text-xs ${
-            status.type === 'error'
-              ? 'border-rose-500/40 bg-rose-950/35 text-rose-200'
-              : 'border-emerald-500/40 bg-emerald-950/30 text-emerald-200'
+          className={`mt-4 flex items-center gap-2 rounded-lg border px-3.5 py-2.5 text-xs font-medium ${
+            status.type === 'success'
+              ? 'border-emerald-500/40 bg-emerald-950/30 text-emerald-200'
+              : 'border-rose-500/40 bg-rose-950/30 text-rose-200'
           }`}
         >
-          {status.type === 'error' ? (
-            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-400" aria-hidden="true" />
+          {status.type === 'success' ? (
+            <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-400" aria-hidden="true" />
           ) : (
-            <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" aria-hidden="true" />
+            <AlertCircle className="h-4 w-4 shrink-0 text-rose-400" aria-hidden="true" />
           )}
           <span>{status.message}</span>
         </div>

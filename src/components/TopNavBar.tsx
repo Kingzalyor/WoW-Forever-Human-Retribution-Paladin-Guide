@@ -1,32 +1,20 @@
-import {
-  ArrowLeft,
-  ArrowRight,
-  RotateCcw,
-} from 'lucide-react';
+import { ArrowLeft, ArrowRight } from 'lucide-react';
 
-export type AppPage = 'overview' | 'prep' | 'lore' | 'lv1to5' | 'cvars';
+export type AppPage = 'overview' | 'prep' | 'lore' | 'lv1to5';
 
 interface TopNavBarProps {
   activePage: AppPage;
   onSelectPage: (page: AppPage) => void;
-  prepCompletedCount: number;
-  onRequestResetPrep: () => void;
 }
 
 const NAV_ITEMS: { id: AppPage; label: string; mobileLabel: string }[] = [
   { id: 'overview', label: 'Overview', mobileLabel: 'Overview' },
-  { id: 'prep', label: 'Prep Checklist', mobileLabel: 'Prep' },
+  { id: 'prep', label: 'Setup Guide', mobileLabel: 'Setup' },
   { id: 'lore', label: 'Warcraft Lore', mobileLabel: 'Lore' },
   { id: 'lv1to5', label: 'Lv 1–5 Guide', mobileLabel: 'Lv 1–5' },
-  { id: 'cvars', label: 'CVars Console', mobileLabel: 'CVars' },
 ];
 
-export function TopNavBar({
-  activePage,
-  onSelectPage,
-  prepCompletedCount,
-  onRequestResetPrep,
-}: TopNavBarProps) {
+export function TopNavBar({ activePage, onSelectPage }: TopNavBarProps) {
   return (
     <div className="border-b border-slate-800/90 bg-[#0c1324]/95">
       {/* Clean 3-Zone Top Bar */}
@@ -56,11 +44,11 @@ export function TopNavBar({
             />
           </svg>
           <span className="font-display text-xs font-bold tracking-wide sm:text-base md:text-lg">
-            Adventure Prep Hub
+            Human Retribution Paladin Completionist Guide
           </span>
         </button>
 
-        {/* Zone 2: Clean Desktop 5-Link Navigation */}
+        {/* Zone 2: Clean Desktop 4-Link Navigation */}
         <nav
           aria-label="Primary pages"
           className="hidden md:flex items-center gap-5 lg:gap-6 text-sm font-medium"
@@ -93,23 +81,13 @@ export function TopNavBar({
 
         {/* Zone 3: Contextual Primary Action */}
         <div className="flex items-center shrink-0">
-          {activePage === 'prep' ? (
+          {activePage === 'overview' ? (
             <button
               type="button"
-              onClick={onRequestResetPrep}
-              disabled={prepCompletedCount === 0}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-900/90 px-2.5 py-1.5 text-[11px] font-semibold text-slate-200 transition-colors hover:border-rose-500/50 hover:bg-rose-950/40 hover:text-rose-200 disabled:cursor-not-allowed disabled:opacity-45 sm:gap-2 sm:px-3.5 sm:py-2 sm:text-xs whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
-            >
-              <RotateCcw className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-              <span>Reset All Progress</span>
-            </button>
-          ) : activePage === 'overview' ? (
-            <button
-              type="button"
-              onClick={() => onSelectPage('prep')}
+              onClick={() => onSelectPage('lv1to5')}
               className="inline-flex items-center gap-1.5 rounded-lg border border-blue-500/40 bg-blue-600/20 px-2.5 py-1.5 text-[11px] font-semibold text-blue-200 transition-colors hover:bg-blue-600/35 hover:text-white sm:gap-2 sm:px-3.5 sm:py-2 sm:text-xs whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
             >
-              <span>Prep Checklist</span>
+              <span>Lv 1–5 Guide</span>
               <ArrowRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
             </button>
           ) : (
@@ -125,10 +103,10 @@ export function TopNavBar({
         </div>
       </div>
 
-      {/* Mobile Compact 5-Page Switcher */}
+      {/* Mobile Compact 4-Page Switcher */}
       <nav
         aria-label="Mobile page switcher"
-        className="mx-auto grid max-w-6xl grid-cols-5 gap-1 border-t border-slate-800/70 px-3 py-2 md:hidden"
+        className="mx-auto grid max-w-6xl grid-cols-4 gap-1 border-t border-slate-800/70 px-3 py-2 md:hidden"
       >
         {NAV_ITEMS.map((item) => {
           const isActive = activePage === item.id;

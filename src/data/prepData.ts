@@ -13,6 +13,7 @@ export interface PrepItem {
   title: string;
   description: string;
   commands: string[];
+  tip?: string;
 }
 
 export interface PrepPhase {
@@ -235,14 +236,16 @@ export const PREP_DATA: PrepData = {
           description:
             'หลีกเลี่ยงเซิร์ฟเวอร์ PvP / RP-PvP เพราะสภาพแวดล้อม Ping 150 ms และความเร็วการหันมุมกล้องของจอยจะเสียเปรียบผู้เล่นเมาส์+คีย์บอร์ดใน Open World มาก',
           commands: [],
+          tip: 'แนะนำเลือก Normal / RP เพราะระบบ GameSir Nova 2 Lite และ Ping ~150ms เหมาะกับ PvE มากกว่า ช่วยให้โฟกัสการทำ Lore และ Completionist ได้ 100% โดยไม่ต้องกังวล Gankers',
         },
         {
           id: 'A2',
           tag: 'Character Name',
           title: 'ตั้งชื่อหน้า (First Name) ของทั้ง 2 ตัวละครให้ไม่ซ้ำใคร',
           description:
-            'ตรวจสอบทั้ง Human Paladin (ตัวหลัก) และ Bank Alt ให้ใช้ชื่อหน้า (First Name) ที่ไม่ซ้ำกับใครบนเซิร์ฟเวอร์และไม่ซ้ำกันเอง เพื่อป้องกันบั๊กส่งจดหมายและรับของประมูลผิดตัว',
+            'กำหนด First Name ตัวหลัก Human Paladin และ Bank Alt ให้มีเอกลักษณ์เฉพาะตัว เพื่อให้ระบบจดหมายส่งของระหว่างตัวละครและ Auction House ทำงานได้ถูกต้องทันที',
           commands: [],
+          tip: 'ตั้งชื่อหน้าไม่ซ้ำใครบนเซิร์ฟเวอร์เพื่อให้ระบบจดหมาย Instant Mail ภายในบัญชีและ AH ทำงานราบรื่น 100%',
         },
         {
           id: 'A3',
@@ -251,6 +254,7 @@ export const PREP_DATA: PrepData = {
           description:
             'สร้างเผ่า Human วิ่งตรงออกจาก Northshire ขึ้นเหนือเข้า Stormwind City Trade District (~4–5 นาที) หรือเผ่า Dwarf/Gnome วิ่งเข้า Ironforge เพื่อใช้เป็นจุดจอดใน Rest Area (ล็อกเอาต์ได้ทันทีไม่ต้องรอ 20 วินาที)',
           commands: [],
+          tip: 'ใช้เส้นทางลัดเลาะผ่านป่า Elwynn (หลีกเลี่ยงมอนสเตอร์แดง) วิ่งเกาะถนนใหญ่ถึง Stormwind Gates ภายใน 4 นาที',
         },
         {
           id: 'A4',
@@ -259,6 +263,7 @@ export const PREP_DATA: PrepData = {
           description:
             'จอด Bank Alt ใน Trade District ระหว่าง Auctioneer Jaxon (มีตู้จดหมายตั้งอยู่หน้าประตูอาคาร AH ทันที), ธนาคารฝั่ง Valley of Heroes (Olivia Burnside: ช่องเก็บของ 48 ช่อง + 8 ช่องกระเป๋าธนาคาร โดยช่องแรกปลดล็อกราคา 10 silver) และครูฝึก Enchanting (Betty Quin ใกล้ Stockades) สำหรับไว้แยกธาตุของเขียว/ฟ้า',
           commands: [],
+          tip: 'จุดนี้ใกล้ทั้งตู้จดหมาย ธนาคาร และ AH มากที่สุดในเกม เดินไม่เกิน 3 ก้าว ประหยัดเวลาส่งของทุกรอบ',
         },
         {
           id: 'A5',
@@ -267,6 +272,7 @@ export const PREP_DATA: PrepData = {
           description:
             "จดหมายที่ส่งระหว่างตัวละครในบัญชีเดียวกันส่งถึง 'ทันที (Instant)' เสียค่าส่งชิ้นละ 30 copper กล่องจดหมายแสดงได้สูงสุด 50 ชิ้น เก็บได้ 30 วันและตีกลับอีก 30 วัน รวมเป็นที่พักของชั่วคราว 60 วัน (ส่วนดีเลย์ 1 ชั่วโมงใช้เฉพาะจดหมายส่งหาผู้เล่นอื่นและเงินค่าขายของจาก AH)",
           commands: [],
+          tip: 'ใช้กล่องจดหมาย Bank Alt เป็นคลังแสงสำรองเก็บวัตถุดิบทำเควสต์และหินลับมีดได้นาน 60 วัน',
         },
         {
           id: 'A6',
@@ -275,6 +281,7 @@ export const PREP_DATA: PrepData = {
           description:
             'เนื่องจากคุณเล่น Paladin เพียงตัวเดียวตลอดไป การนำ Bank Alt ไปเก็บถึงเลเวล 10 จะช่วยให้เรียน Journeyman Crafting Professions (เช่น Enchanting + Tailoring) เพื่อช่วยเก็บ Account-Wide Legacy Points ให้บัญชีหลักได้เร็วขึ้น',
           commands: [],
+          tip: 'คุ้มค่ามากเพราะปลดล็อกโบนัส Legacy Account-Wide ที่ช่วยเพิ่มอัตราดรอปและแต้มสะสมให้ตัวหลัก Paladin',
         },
         {
           id: 'A7',
@@ -283,6 +290,7 @@ export const PREP_DATA: PrepData = {
           description:
             'ช่วยให้ได้ระบบ One-Bag, โมเดลความละเอียดสูง, Transmog และ UI กึ่งกลางทันที จากนั้นค่อยปิด Quest Blobs ของตัวเกมเพื่อให้ไอคอน Questie ทำงานเป็นหลัก',
           commands: [],
+          tip: 'ตั้งค่านี้ตั้งแต่เข้าเกมครั้งแรกเพื่อความสะอาดตาของ UI และระบบกระเป๋าใบเดียว (One-Bag)',
         },
       ],
     },
@@ -298,13 +306,14 @@ export const PREP_DATA: PrepData = {
           description:
             'ใช้ 2.4GHz Wireless Dongle (Home + X ค้าง 2 วิ) หรือสาย USB-C เท่านั้น (ห้ามใช้ Bluetooth), เช็กโหมด XInput (Menu + View ค้าง 2 วิ), กด M สองครั้งล้าง Turbo, ปิด Hair Trigger บน LT/RT และแมป L4 = D-Pad Left, R4 = D-Pad Right (กด M + L4/R4 ค้างจนไฟกระพริบช้า -> กด D-Pad -> กด L4/R4 ยืนยัน)',
           commands: [],
+          tip: 'ห้ามใช้ Bluetooth เด็ดขาดเพราะ Latency สูงกว่า 2.4GHz Dongle 3 เท่า ใช้ 2.4GHz เพื่อให้ตอบสนองใต้ 1ms เหมาะกับ Ping 150ms',
         },
         {
           id: 'B2',
           tag: 'CVars (Ping 150ms)',
           title: 'รันชุดคำสั่ง Console ลด Latency และเปิดระบบจอยถาวร',
           description:
-            'พิมพ์คำสั่งด้านล่างทีละบรรทัดในช่องแชทเพื่อปรับ SpellQueueWindow เป็น 250 ms (Ping 150 + Buffer 100 ms), ออกสกิลทันทีที่กดปุ่มลง (ActionButtonUseKeyDown 1), เปิดจอยถาวร, Soft Target และขยายมุมกล้อง (ดูคำสั่งทั้งหมดได้ที่แท็บ CVars Console)',
+            'พิมพ์คำสั่งด้านล่างทีละบรรทัดในช่องแชทเพื่อปรับ SpellQueueWindow เป็น 250 ms (Ping 150 + Buffer 100 ms), ออกสกิลทันทีที่กดปุ่มลง (ActionButtonUseKeyDown 1), เปิดจอยถาวร, Soft Target และขยายมุมกล้องให้กว้างขึ้น',
           commands: [
             '/console GamePadEnable 1',
             '/console SpellQueueWindow 250',
@@ -314,6 +323,7 @@ export const PREP_DATA: PrepData = {
             '/console cameraDistanceMaxZoomFactor 2.6',
             '/console autoLootDefault 1',
           ],
+          tip: 'ชุดคำสั่งนี้จำเป็นอย่างยิ่งสำหรับผู้เล่นจอย + Ping 150ms ช่วยลดความหน่วงเวลาออกสกิลและกดเควสต์',
         },
         {
           id: 'B3',
@@ -322,6 +332,7 @@ export const PREP_DATA: PrepData = {
           description:
             'ตั้ง Follow Camera = Never | Max Camera Distance = Max | Sticky Targeting = OFF | Auto Loot = ON | Combine Bags = ON | Status Text = Both | Target of Target = ON | Personal Resource Display = ON | Low-Health Flash = ON | Built-in Swing Timer = ON | Optimize Network for Speed = ON',
           commands: [],
+          tip: 'เปิด Auto Loot และ Combine Bags ช่วยให้เล่นผ่านจอย GameSir ได้ลื่นไหล ไม่ต้องใช้เมาส์คลิกเก็บของ',
         },
         {
           id: 'B4',
@@ -330,6 +341,7 @@ export const PREP_DATA: PrepData = {
           description:
             'ปิด Enable Gamepad UI ชั่วคราวก่อนเข้าไปจัด/เซฟหน้าต่างหลักใน Edit Mode (Modern Preset) จากนั้นเปิด Enable Gamepad UI กลับมาตั้งค่า: Movement Face Angle Combat = 105–180, Back Pedal Stick Threshold = 0.65, Press and Hold Casting = ON, Soft Target Enemy & Interact = ON และเปิด Compact Mode บนแถบสกิลจอย',
           commands: [],
+          tip: 'ต้องปิด Gamepad UI ก่อนจัด Edit Mode ทุกครั้ง มิฉะนั้น UI จะล็อกไม่ยอมให้ย้ายเฟรม',
         },
         {
           id: 'B5',
@@ -338,69 +350,77 @@ export const PREP_DATA: PrepData = {
           description:
             'เลือก Blizzard Tracker ใน Pop-up แรกของ Questie, Mute เสียง BugSack แล้วเดินไปกด X คุยกับ Deputy Willem (48.2, 42.9) เพื่อเทส DialogueUI + Spoken (Audio Ducking) และกด R4 เทส Macro /startattack',
           commands: [],
+          tip: 'สังเกตเสียงพากย์ Spoken Places จะดังแทรกเบาลงอัตโนมัติ (Audio Ducking) ยืนยันว่า Addon ทำงานสมบูรณ์',
         },
       ],
     },
     {
       phase_id: 'phase_c',
-      title: 'Phase C: คู่มือผจญภัยและเส้นทางเควสต์ช่วงเลเวล 1–5 (Northshire Valley)',
-      subtitle: 'ลำดับเควสต์แบบไม่เดินย้อน, กติกาคลาส Paladin และระบบใหม่ในโซนเริ่มต้น',
+      title: 'Phase C: ความพร้อมการรบ & เช็กลิสต์สำคัญ Northshire Valley (Lv. 1–5)',
+      subtitle: 'กฎเหล็กการต่อสู้ Paladin, อาวุธ 2H, เควสต์ลับ และการเตรียมเสบียง (ดูไกด์เดินเควสต์ละเอียดในหน้า Lv 1–5 Guide)',
       items: [
         {
           id: 'C1',
           tag: 'Lv 1 Class Quest',
-          title: 'รับเควสต์เริ่มต้นและจดหมายคลาส Paladin (Consecrated Letter)',
+          title: 'รับ Consecrated Letter และเข้าพบครูฝึก Brother Sammuel ในโบสถ์',
           description:
-            "เกิดข้าง Deputy Willem (48.2, 42.9) รับ 'A Threat Within' เดินเข้าโบสถ์ส่ง Marshal McBride (48.9, 41.6) แล้วรับ 'Consecrated Letter' ไปคุยกับครูฝึก Paladin Brother Sammuel (50.4, 42.1) ภายในโบสถ์ทันที",
+            "เกิดข้าง Deputy Willem (48.2, 42.9) รับ 'A Threat Within' ส่ง Marshal McBride (48.9, 41.6) แล้วรับ 'Consecrated Letter' ไปคุยกับครูฝึก Paladin Brother Sammuel (50.4, 42.1) ภายในโบสถ์ทันที",
           commands: [],
+          tip: 'Be mindful of respawn timers at Northshire before venturing outside—always speak to Paladin Trainer Brother Sammuel inside the Abbey first to claim your starter weapon.',
         },
         {
           id: 'C2',
           tag: 'Route Step 1',
-          title: 'รอบที่ 1: เคลียร์ Kobold Vermin และหมาป่าหลังโบสถ์',
+          title: 'เป้าหมายรอบที่ 1: เคลียร์ Kobold Vermin และล่าหมาป่าหลังโบสถ์',
           description:
-            "รับ 'Kobold Camp Cleanup' จาก McBride และ 'Eagan Peltskinner' จาก Willem -> เดินอ้อมหลังโบสถ์คุยกับ Eagan (48.9, 40.1) รับ 'Wolves Across the Border' -> ล่า Kobold Vermin (48.9, 36.4) และ Timber Wolves บนเนินแล้วกลับมาส่งพร้อมกัน (เก็บ Stringy Wolf Meat ไว้ในกระเป๋า)",
+            "รับ 'Kobold Camp Cleanup' และ 'Wolves Across the Border' จาก Eagan (48.9, 40.1) กวาดล้าง Kobold Vermin (48.9, 36.4) และ Timber Wolves ตุน Stringy Wolf Meat ไว้ในกระเป๋าห้ามขาย",
           commands: [],
+          tip: 'Be mindful of respawn timers at Northshire around the Kobold camps and hills; pull wolves individually to avoid multi-target overwhelm on controller.',
         },
         {
           id: 'C3',
           tag: 'Route Step 2',
-          title: 'รอบที่ 2: ไร่องุ่นและคว้าอาวุธหลักจาก Brotherhood of Thieves',
+          title: 'เป้าหมายรอบที่ 2: เคลียร์ไร่องุ่นและคว้าอาวุธ 2H จาก Brotherhood of Thieves',
           description:
-            "รับ 'Investigate Echo Ridge', 'Brotherhood of Thieves' และ 'Milly Osworth' -> คุยกับ Milly (50.7, 39.4) รับ 'Milly's Harvest' -> ตี Kobold Workers เหนือโบสถ์ แล้วลงไปเก็บลังและตี Defias Thugs ในไร่องุ่น (53.5, 50.0) -> ส่งเควสต์และเลือกรับอาวุธ 2H จาก Brotherhood of Thieves (เช่น Militia Warhammer ใช้ยาวไปถึง Westfall)",
+            "ทำเควสต์ 'Milly\'s Harvest' และ 'Brotherhood of Thieves' ในไร่องุ่น (53.5, 50.0) เลือกรับอาวุธ 2H ช้าทรงพลัง (เช่น Militia Warhammer) ซึ่งเป็นอาวุธหลักใช้ยาวไปถึง Westfall",
           commands: [],
+          tip: 'Choose the Militia Warhammer (2H) from Brotherhood of Thieves; slow, hard-hitting two-handers maximize your Seal of Righteousness holy burst all the way through Westfall.',
         },
         {
           id: 'C4',
           tag: 'Route Step 3',
-          title: 'รอบที่ 3: ส่ง Grape Manifest, ปราบ Garrick Padfoot & เหมือง Echo Ridge',
+          title: 'เป้าหมายรอบที่ 3: ปราบ Garrick Padfoot และบุกเหมือง Echo Ridge',
           description:
-            "รับ 'Grape Manifest' จาก Milly Osworth (50.7, 39.4) นำไปส่ง Brother Neals (49.5, 41.6) ใน Northshire Abbey จากนั้นรับ 'Skirmish at Echo Ridge' และ 'Bounty on Garrick Padfoot' -> ปราบ Garrick Padfoot (57.5, 48.2) และเข้าเหมือง Echo Ridge Mine (47.8, 31.6) -> เมื่อถึง Lv 5 ให้เคลียร์เควสต์เสริมของ Forever ให้ครบ ก่อนรับ 'Report to Goldshire' และ 'Rest and Relaxation' จาก Falkhaan Isenstrider (45.6, 47.7)",
+            "ส่ง 'Grape Manifest', ปราบ Garrick Padfoot (57.5, 48.2) และเคลียร์เหมือง Echo Ridge Mine (47.8, 31.6) ให้ครบทุกเควสต์ก่อนรับ 'Report to Goldshire' และ 'Rest and Relaxation'",
           commands: [],
+          tip: 'Be mindful of respawn timers at Northshire inside Echo Ridge Mine and Garrick Padfoot’s camp—pull Garrick’s two Defias bodyguards away first.',
         },
         {
           id: 'C5',
           tag: 'Special Loot',
-          title: 'เก็บไอเทมเริ่มเควสต์ลับ: Nibbled-On Book และ Croaky',
+          title: 'เควสต์ลับและแรร์ไอเทม: ดรอป Nibbled-On Book และ Croaky\'s Head',
           description:
-            "ระหว่างฟาร์มใน Northshire ให้เก็บ 'Nibbled-On Book' เพื่อทำสายเควสต์ Book Inventory -> Book Return รับกระเป๋าหนังสือ 6 ช่อง (6-slot Book Bag) และตอนเดินออกสู่ Elwynn Forest ให้ล่ามอนสเตอร์ 'Croaky' เพื่อเอา Croaky's Head (โอกาสดรอป 82%)",
+            "ห้ามขายไอเทมเริ่มเควสต์: ดรอป 'Nibbled-On Book' จาก Kobold เพื่อทำเควสต์รับกระเป๋า 6-slot Book Bag และล่าแรร์กบ 'Croaky' เอา Croaky\'s Head ก่อนเดินออกสู่ Elwynn Forest",
           commands: [],
+          tip: "Never vendor the 'Nibbled-On Book' from Kobolds—it unlocks the hidden Book Inventory quest chain for a free 6-slot Book Bag in Northshire.",
         },
         {
           id: 'C6',
           tag: 'Combat & Racials',
-          title: 'เลือกอาวุธ 2H จังหวะช้า + คุมจังหวะ Front-Loading & Swing Timer',
+          title: 'กลยุทธ์การต่อสู้ Paladin: อาวุธ 2H ช้า + Front-Loading & FiveSecondRule',
           description:
-            'Human ใน Forever มี Ruthless (+1% Crit ทุกอาวุธ/เวท), The Human Spirit (+10% Spirit) และ Will to Survive (แก้สตั๊น) ไม่มี Weapon Skill เฉพาะแล้ว จึงเลือกถืออาวุธ 2H ที่ดาเมจสูงและช้าที่สุดได้ทุกชนิดเพื่อให้ Seal of Righteousness แรงขึ้น; เมื่อถึง Lv 4 ให้กด Judgement เปิดไฟต์ครั้งเดียว (Judgement ไม่ลบ Seal) แล้วปล่อยฟันธรรมดาปิดฉากให้หลอด FiveSecondRule นับครบ 5 วินาทีเพื่อให้ Mana ฟื้นเต็มอัตราขณะเดิน',
+            'ถืออาวุธ 2H ช้าที่ดาเมจสูงสุดเพื่อ Seal of Righteousness; เมื่อถึง Lv 4 ใช้ Judgement เปิดไฟต์ครั้งเดียวแล้วปล่อยฟันธรรมดาปิดฉาก เพื่อให้หลอด FiveSecondRule ฟื้น Mana เต็มอัตรา',
           commands: [],
+          tip: 'Use Judgement during the pull to front-load holy damage without dropping your Seal, then let the FiveSecondRule kick in for passive mana regen.',
         },
         {
           id: 'C7',
           tag: 'Campfire & Cooking',
-          title: 'ตุน Stringy Wolf Meat เพื่อเรียน Cooking (+5% XP) & Fishing ทันทีหลังพ้นหุบเขา',
+          title: 'เตรียมเสบียงและวิชาชีพ: ตุน Stringy Wolf Meat และใช้ Basic Campfire',
           description:
-            'ใน Northshire Valley ยังไม่มีครูฝึก Cooking/Fishing ให้เก็บเนื้อ Wolf Meat ติดตัวไว้ก่อน แล้วไปเรียน Cooking กับ Tomas (Lion\'s Pride Inn ใน Goldshire) และ Fishing กับ Arnold Leland (Stormwind Canals) เพราะอาหาร Cooking เกือบทุกชนิดใน Forever ให้บัฟ +5% XP จากมอนสเตอร์ และ Basic Campfire นอกเมืองให้โบนัส Rested XP พร้อมวางอุปกรณ์แคมป์ร่วมกันได้สูงสุด 3 ชิ้น (เช่น Lodestone จาก Mining ที่เพิ่ม Attack Power)',
+            'ตุนเนื้อ Wolf Meat อย่างน้อย 15 ชิ้นไปเรียน Cooking (+5% XP) กับ Tomas ใน Goldshire และใช้ Basic Campfire นอกเมืองรับบัฟ Rested XP พร้อมติดตั้งอุปกรณ์แคมป์เสริม',
           commands: [],
+          tip: 'Stockpile at least 15 Stringy Wolf Meat before heading to Goldshire—cooked food provides a valuable +5% monster XP buff in WoW: Forever.',
         },
       ],
     },
@@ -416,6 +436,7 @@ export const PREP_DATA: PrepData = {
           description:
             'Lv 4: Judgement (Off-GCD) + Blessing of Might (1 ชม.) | Lv 6: Holy Strike + Seal of the Crusader + Divine Protection | Lv 8: Hammer of Justice + Purify | Lv 10: Righteous Fury + Seal of Fury + Lay on Hands (CD 20 นาที) + Blessing of Protection | Lv 12: เควสต์ Tome of Divinity รับ Redemption | Lv 14: Blessing of Wisdom (1 ชม.)',
           commands: [],
+          tip: 'อย่าลืมแวะกลับหาครูฝึกทุกเลเวลคู่ (Lv 4, 6, 8, 10...) และอย่าลืมลากสกิลใหม่ที่เรียนเสร็จลงใส่ Action Bar จอยเองทุกครั้ง',
         },
         {
           id: 'D2',
@@ -424,6 +445,7 @@ export const PREP_DATA: PrepData = {
           description:
             'ปลดล็อก Talent ที่เลเวล 10: ให้นำแต้มเลเวล 10–14 ลงสาย Retribution ที่ Benediction 5/5 (ลดต้นทุน Mana ท่าฉับพลันทั้งหมด) และเลเวล 15 ต่อด้วย Sanctified Judgement เพื่อคืน Mana ทุกครั้งที่กด Judgement',
           commands: [],
+          tip: 'การอัป Benediction 5/5 จะช่วยประหยัด Mana มหาศาล ทำให้ไม่ต้องนั่งดื่มน้ำบ่อยระหว่างเก็บเลเวลเดี่ยว',
         },
         {
           id: 'D3',
@@ -432,6 +454,7 @@ export const PREP_DATA: PrepData = {
           description:
             'ดันเจี้ยนแรกคือ Hall of Thanes (Lv 13–18 ใน Ironforge นั่งรถไฟ Deeprun Tram จาก Stormwind ไปได้ง่าย) ตามด้วย Ruins of Lordaeron (Lv 15–20) โดย XP จากเควสต์ในดันเจี้ยนถูกปรับให้สูงมาก; หากรับหน้าที่ Tank ให้สลับไปถืออาวุธ 1H ความเร็วสูงคู่โล่ + เปิด Righteous Fury และ Seal of Fury',
           commands: [],
+          tip: 'Hall of Thanes มีเควสต์ภายในดันเจี้ยนที่ให้ไอเทมสีฟ้าคุ้มค่ามาก แนะนำให้หาตี้ลงอย่างน้อย 1 รอบเมื่อถึงเลเวล 13',
         },
         {
           id: 'D4',
@@ -440,6 +463,7 @@ export const PREP_DATA: PrepData = {
           description:
             'ตัวละครเดียวของคุณสามารถเก็บ Legacy Points ได้สูงสุดถึง 29 แต้ม ซึ่งเกินเพดานการอัปสกิลสูงสุดที่ 16 แต้มต่อตัวละคร ทำให้สามารถปลดล็อก Perk เต็ม 16 แต้มข้ามทั้ง 3 สาย (Profession, Adventure, Resourcefulness) ได้ครบ 100% โดยไม่ถูกบังคับให้เล่นหลายตัว',
           commands: [],
+          tip: 'แม้เล่นตัวเดียว คุณก็สามารถเก็บสะสม Legacy Points จนเต็ม 29 แต้มได้ครบทุกความสำเร็จในระยะยาว',
         },
       ],
     },

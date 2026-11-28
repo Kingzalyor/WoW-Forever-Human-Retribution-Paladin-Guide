@@ -42,6 +42,9 @@ export interface LevelingStage {
   missablesWarning: string;
   gamepadAndCombatTip: string;
   futureBenefitTip: string;
+  prerequisiteStepIds?: string[];
+  unlocksStepIds?: string[];
+  dependencyNote?: string;
 }
 
 export interface FutureBenefitSummary {
@@ -293,6 +296,9 @@ export const LEVELING_STAGES_LV1_5: LevelingStage[] = [
       'วาง Macro R4 ([M1] /startattack) และ LT + A ([@player] Holy Light) บนแถบจอยให้พร้อม และตรวจว่าตั้ง Soft Target Enemy & Interact = ON แล้ว',
     futureBenefitTip:
       'เปิด Auto Loot = ON ตั้งแต่ก้าวแรก และปิด Quest Blobs ของตัวเกมหากใช้ Questie บน Enhanced Preset เพื่อไม่ให้สัญลักษณ์บนแผนที่ซ้อนกัน',
+    prerequisiteStepIds: [],
+    unlocksStepIds: ['stage-2', 'stage-8'],
+    dependencyNote: 'ก้าวแรก: ไม่มีเควสต์บังคับก่อนหน้า รายงานตัวที่ Deputy Willem (48.2, 42.9) เพื่อเริ่มต้นเส้นทางผจญภัย',
   },
   {
     id: 'stage-2',
@@ -319,6 +325,9 @@ export const LEVELING_STAGES_LV1_5: LevelingStage[] = [
       'เปิด Seal of Righteousness ก่อนเข้าตีเสมอ แล้วกด R4 ([M1] /startattack) ฟันทีละตัว มอนสเตอร์ Lv 1–2 ยังไม่รุม แต่ให้ระวัง Timber Wolf เดินตัดหลังตอนเลือดน้อย (กด LT + A ฮีลทันที)',
     futureBenefitTip:
       'เก็บ Tough Wolf Meat / Stringy Wolf Meat ส่วนเกินและของสีเทา/แร่ติดกระเป๋าไว้ — เนื้อสัตว์ใช้ฝึก Cooking (+5% XP) ทันทีเมื่อออกจากหุบเขา และเงินจากขยะช่วยจ่ายค่าเรียนสกิล Lv 4 ได้สบาย',
+    prerequisiteStepIds: ['stage-1'],
+    unlocksStepIds: ['stage-3', 'stage-4'],
+    dependencyNote: 'ต้องส่งเควสต์ A Threat Within (Step 1) ให้ Marshal McBride ในโบสถ์ก่อน จึงจะรับเควสต์ Kobold Camp Cleanup ได้',
   },
   {
     id: 'stage-3',
@@ -345,6 +354,9 @@ export const LEVELING_STAGES_LV1_5: LevelingStage[] = [
       'รับ Rascally Rodents ค้างไว้ก่อน อย่าเพิ่งวิ่งออกไปคนเดียว รอรับ Investigate Echo Ridge (Lv 3) ใน Step 4 เพื่อทำรวบยอดรอบเดียวหน้าปากถ้ำ ประหยัดเวลาเดินและดัน XP ถึง Lv 3 พอดี',
     futureBenefitTip:
       'ห่วงโซ่ห้องสมุดของ Brother Paxton เป็นเอกสิทธิ์เฉพาะของ WoW: Forever (2026) ที่ปูทางสู่ความสำเร็จ Friend of the Library, Mining ฟรี และกระเป๋า 6-slot Book Bag ที่ประหยัดเงินต้นเกมมาก',
+    prerequisiteStepIds: ['stage-2'],
+    unlocksStepIds: ['stage-4', 'stage-5'],
+    dependencyNote: 'ต้องตี Kobold Vermin ใน Step 2 จนได้ไอเทม Nibbled-On Book (กดคลิกขวาใช้ในกระเป๋า) นำมาส่ง Brother Paxton ที่ห้องสมุด',
   },
   {
     id: 'stage-4',
@@ -371,6 +383,9 @@ export const LEVELING_STAGES_LV1_5: LevelingStage[] = [
       'บริเวณหน้าปากถ้ำ Kobold Worker เกิดใกล้กันมาก ให้ใช้ขอบระยะดึงทีละ 1 ตัวออกมาสู้บนลานโล่งด้านนอก เพื่อความปลอดภัยที่ Ping 150 ms',
     futureBenefitTip:
       'จบ Step นี้แล้วอย่าลืมแวะซ่อมเกราะและซื้อน้ำ/ขนมปังเติมกับ Brother Danil หรือ Godric Rothgar ก่อนเตรียมตัวสู่ห่วงโซ่เหมืองระดับ Elite',
+    prerequisiteStepIds: ['stage-2', 'stage-3'],
+    unlocksStepIds: ['stage-5'],
+    dependencyNote: 'ต้องส่ง Kobold Camp Cleanup (Step 2) ให้ Marshal McBride เพื่อรับ Investigate Echo Ridge + Consecrated Letter และต้องรับ Rascally Rodents (Step 3) จาก Brother Paxton ก่อนขึ้นหน้าปากถ้ำ',
   },
   {
     id: 'stage-5',
@@ -397,6 +412,9 @@ export const LEVELING_STAGES_LV1_5: LevelingStage[] = [
       'ปลดล็อกจังหวะ Lv 4: เปิด Blessing of Might + Devotion Aura + Seal of Righteousness → กด L4 (Judgement เปิดไฟต์ 1 ครั้ง) → ปล่อยตีธรรมดาปิดฉากเพื่อประหยัด Mana',
     futureBenefitTip:
       'การได้สกิล Mining ฟรีจาก Mining for Dummies ตั้งแต่ Lv 3 ทำให้คุณขุด Copper Ore ใน Echo Ridge Mine ส่งไปขายหรือให้ตัว Alt หน้า AH ตุนไว้ทำเงิน/ฝึกอาชีพได้ตั้งแต่อยู่ในโซนเริ่มต้น!',
+    prerequisiteStepIds: ['stage-4'],
+    unlocksStepIds: ['stage-6'],
+    dependencyNote: 'ต้องเก็บหนังสือ Stolen Books 8 เล่ม และสังหาร Kobold Worker 10 ตัวใน Step 4 ให้ครบก่อน จึงจะส่งเควสต์และรับ Mining Consultant + Mining for Dummies',
   },
   {
     id: 'stage-6',
@@ -423,6 +441,9 @@ export const LEVELING_STAGES_LV1_5: LevelingStage[] = [
       'พิมพ์หาเพื่อน: /1 LFG Shinyfinder Narf (The Big Picture) — หากโซโล่ตอน Lv 4–5 ต้องเปิด Blessing of Might + Devotion Aura + Seal of Righteousness, เคลียร์ลูกน้องรอบๆ ก่อน, พก Healing Potion และกด LT + A ([@player] Holy Light) ระหว่างจังหวะสวิงอาวุธ',
     futureBenefitTip:
       '+100 Stormwind Reputation จากเควสต์นี้ช่วยให้ชื่อเสียงกับเมืองหลวงขยับเร็วขึ้นตั้งแต่ Lv 3–4 ลดราคาซื้อของ/ซ่อมเกราะกับพ่อค้า Stormwind ในระยะยาว',
+    prerequisiteStepIds: ['stage-5'],
+    unlocksStepIds: ['stage-7', 'stage-10'],
+    dependencyNote: 'ต้องส่งเควสต์ Mining Consultant กับ Kelsey Fargo (47.2, 32.2) หน้าปากถ้ำใน Step 5 เพื่อปลดล็อกเควสต์ The Big Picture (Lv 3 ELITE)',
   },
   {
     id: 'stage-7',
@@ -449,6 +470,9 @@ export const LEVELING_STAGES_LV1_5: LevelingStage[] = [
       'ล็อกจุดจอด/เช็กความทนทานของอาวุธกับเกราะที่ Godric Rothgar หลังจบช่วงเหมือง ก่อนข้ามสะพานฝั่งตะวันออกเฉียงใต้เข้าสู่เขตโจร Defias',
     futureBenefitTip:
       'การรับเควสต์เตรียมล่วงหน้าไว้โดยยังไม่วิ่งออกนอกโซนช่วยให้เดินเก็บความสำเร็จ Northshire ครบ 100% แบบไม่เสียเวลาวิ่งไปกลับ',
+    prerequisiteStepIds: ['stage-6'],
+    unlocksStepIds: ['stage-11'],
+    dependencyNote: 'ต้องส่ง Sack of "Picture" Books (The Big Picture) ให้ Marshal McBride ใน Step 6 เพื่อรับเควสต์เชื่อมต่อส่งต่อหา Tordrin Sternblade แถวคอกม้า',
   },
   {
     id: 'stage-8',
@@ -475,6 +499,9 @@ export const LEVELING_STAGES_LV1_5: LevelingStage[] = [
       '⚠️ จุดอันตราย: Defias Thugs เกิดเร็วและยืนชิดกัน 2–3 ตัว ห้ามวิ่งพุ่งเข้ากลางดงที่ Ping 150 ms — ให้ยืนนอกระยะแล้วกด L4 (Judgement ระยะ 10 หลา) ดึงตัวริมสุดออกมาสู้ห่างๆ เสมอ',
     futureBenefitTip:
       "ตอนส่ง 'Brotherhood of Thieves' ให้เลือกรับอาวุธ 2H (Militia Warhammer) เพราะใน Forever ไม่มีข้อจำกัด Weapon Skill เฉพาะเผ่าแล้ว จึงใช้ 2H ตีช้าดาเมจหนักรีดพลัง Seal of Righteousness ไปได้อีกหลายเลเวล และเก็บ Linen Cloth ที่ดรอปไว้ฝึก First Aid / ส่ง Alt หน้า AH!",
+    prerequisiteStepIds: ['stage-1'],
+    unlocksStepIds: ['stage-9'],
+    dependencyNote: '⚠️ กฎเฉพาะ WoW: Forever: ต้องส่งเควสต์ Brotherhood of Thieves (ผ้าโพกแดง 12 ผืน) กับ Deputy Willem ให้เสร็จก่อน เควสต์ Milly Osworth (Step 9) จึงจะปรากฏ!',
   },
   {
     id: 'stage-9',
@@ -502,6 +529,9 @@ export const LEVELING_STAGES_LV1_5: LevelingStage[] = [
       'ตรงกระท่อม Garrick Padfoot (57.5, 48.5) มักมีลูกสมุนยืนคุ้มกัน ให้ใช้ L4 (Judgement) ล่อลูกสมุนรอบข้างออกมาก่อน 1 ตัว แล้วค่อยเปิด Blessing of Might + Seal of Righteousness ลุยบอส พร้อมเตรียม Potion / LT + A',
     futureBenefitTip:
       'การรวบ Milly\'s Harvest + Bounty on Garrick Padfoot ใน Loop เดียวช่วยประหยัดเวลาเดินข้ามสะพานได้มาก และมีโอกาส 0.5–1% ที่ Defias จะดรอปกระเป๋า 6 ช่องให้ด้วย',
+    prerequisiteStepIds: ['stage-8'],
+    unlocksStepIds: ['stage-11'],
+    dependencyNote: '⚠️ ติดเงื่อนไขสำคัญจาก Step 8: เควสต์ Milly Osworth ถูกล็อกไว้จนกว่าจะส่ง Brotherhood of Thieves สำเร็จ (Nov 2026 Quirk)',
   },
   {
     id: 'stage-10',
@@ -528,6 +558,9 @@ export const LEVELING_STAGES_LV1_5: LevelingStage[] = [
       'Kobold Laborers เดินลาดตระเวนในถ้ำแคบ ให้ใช้จังหวะ Front-Loading (Judgement เปิดไฟต์ 1 ครั้งแล้วตีธรรมดาปิดฉาก) เพื่อให้ FiveSecondRule นับครบ 5 วินาที Mana ฟื้นเต็มตลอดทางไม่ต้องนั่งดื่มน้ำ',
     futureBenefitTip:
       'เลือกรางวัล Outfitter Belt / Boots / Gloves ชิ้นที่ช่องอุปกรณ์ยังว่าง และเก็บ Copper Ore, หิน, ผ้า Linen Cloth, เนื้อสัตว์ทั้งหมดไว้ส่งให้ตัว Alt หน้า Auction House ทันทีที่ถึงตู้จดหมายนอกหุบเขา',
+    prerequisiteStepIds: ['stage-6'],
+    unlocksStepIds: ['stage-11'],
+    dependencyNote: 'ต้องปราบหัวโจกบอส Narf (Step 6) สำเร็จก่อน Marshal McBride จึงจะมอบหมายภารกิจกวาดล้าง Kobold Laborers ในถ้ำลึกเพื่อปิดฉากถ้ำเหมือง',
   },
   {
     id: 'stage-11',
@@ -554,6 +587,9 @@ export const LEVELING_STAGES_LV1_5: LevelingStage[] = [
       'ต่อบัฟ Blessing of Might (LT + D-Pad Up) และเช็ก Devotion Aura บนแถบ Action Bar ก่อนก้าวออกประตู จากนั้นเมื่อถึงตู้จดหมายแรกให้ส่งของสีเขียว/Copper Ore/Linen Cloth ให้ตัว Alt หน้า Auction House ทันที',
     futureBenefitTip:
       'การเคลียร์ Northshire แบบ 100% จะพาคุณออกประตูด้วย Lv 5–6 เต็มเปี่ยม พร้อมอาวุธ 2H ใหม่, Mining (ถ้าเรียน), เสบียง Tough Wolf Meat สำหรับ Cooking (+5% XP) + Camping 101 (The Adventurer), และสายต่อ Book Return สู่ 6-slot Book Bag ทันที!',
+    prerequisiteStepIds: ['stage-7', 'stage-9', 'stage-10'],
+    unlocksStepIds: [],
+    dependencyNote: 'ประตูสู่โลกกว้าง: ต้องถือเควสต์ส่งต่อครบ 3 สาย (Shhh! We\'re Hunting Kobolds จาก Step 7, เควสต์ไร่องุ่นจาก Step 9, และ Report to Goldshire จาก Step 10) พร้อมรับ Rest and Relaxation ที่หน้าประตู',
   },
 ];
 

@@ -7,8 +7,11 @@ import {
 } from '../data/levelingData';
 import {
   LEVELING_STORAGE_KEY,
+  arePrerequisitesMet,
   computeLevelingStats,
   filterLevelingStages,
+  getMissingPrerequisiteIds,
+  getStepDependencyStatus,
   loadCompletedStepIds,
   saveCompletedStepIds,
   toggleStepCompleted,
@@ -25,17 +28,72 @@ class MemoryStorage implements StorageLike {
   }
 }
 
-test('computeLevelingStats counts all 11 Northshire steps accurately', () => {
+test('computeLevelingStats counts all 11 Northshire steps accurately including ready and blocked', () => {
   const empty = computeLevelingStats(LEVELING_STAGES_LV1_5, []);
   assert.equal(empty.total, 11);
   assert.equal(empty.completed, 0);
   assert.equal(empty.remaining, 11);
+  // Stage 1 has no prerequisites, so it's ready. The other 10 have prerequisites, so they are blocked.
+  assert.equal(empty.ready, 1);
+  assert.equal(empty.blocked, 10);
   assert.equal(empty.percentage, 0);
+
+  // If stage 1 is done, stage 2 (requires stage 1) and stage 8 (requires stage 1) become ready!
+  const afterStep1 = computeLevelingStats(LEVELING_STAGES_LV1_5, ['stage-1']);
+  assert.equal(afterStep1.completed, 1);
+  assert.equal(afterStep1.ready, 2); // stage-2 and stage-8
+  assert.equal(afterStep1.blocked, 8);
 
   const partial = computeLevelingStats(LEVELING_STAGES_LV1_5, ['stage-1', 'stage-2', 'stage-3']);
   assert.equal(partial.completed, 3);
   assert.equal(partial.remaining, 8);
   assert.equal(partial.percentage, 27);
+});
+
+test('arePrerequisitesMet and getStepDependencyStatus correctly evaluate prerequisites', () => {
+  const stage1 = LEVELING_STAGES_LV1_5.find((s) => s.id === 'stage-1')!;
+  const stage2 = LEVELING_STAGES_LV1_5.find((s) => s.id === 'stage-2')!;
+  const stage4 = LEVELING_STAGES_LV1_5.find((s) => s.id === 'stage-4')!;
+  const stage9 = LEVELING_STAGES_LV1_5.find((s) => s.id === 'stage-9')!;
+
+  // Initial state (no steps completed)
+  assert.equal(arePrerequisitesMet(stage1, []), true);
+  assert.equal(getStepDependencyStatus(stage1, []), 'starting');
+  assert.equal(arePrerequisitesMet(stage2, []), false);
+  assert.equal(getStepDependencyStatus(stage2, []), 'blocked');
+  assert.deepEqual(getMissingPrerequisiteIds(stage2, []), ['stage-1']);
+
+  // Complete step 1 -> step 2 ready
+  assert.equal(arePrerequisitesMet(stage2, ['stage-1']), true);
+  assert.equal(getStepDependencyStatus(stage2, ['stage-1']), 'ready');
+  assert.deepEqual(getMissingPrerequisiteIds(stage2, ['stage-1']), []);
+
+  // Step 4 requires stage-2 AND stage-3
+  assert.equal(arePrerequisitesMet(stage4, ['stage-1', 'stage-2']), false);
+  assert.deepEqual(getMissingPrerequisiteIds(stage4, ['stage-1', 'stage-2']), ['stage-3']);
+  assert.equal(arePrerequisitesMet(stage4, ['stage-1', 'stage-2', 'stage-3']), true);
+  assert.equal(getStepDependencyStatus(stage4, ['stage-1', 'stage-2', 'stage-3']), 'ready');
+
+  // Completed status takes priority
+  assert.equal(getStepDependencyStatus(stage1, ['stage-1']), 'completed');
+  assert.equal(getStepDependencyStatus(stage4, ['stage-1', 'stage-2', 'stage-3', 'stage-4']), 'completed');
+
+  // Nov 2026 Quirk: Step 9 (Milly Osworth) requires Step 8 (Brotherhood of Thieves)
+  assert.equal(arePrerequisitesMet(stage9, ['stage-1']), false);
+  assert.deepEqual(getMissingPrerequisiteIds(stage9, ['stage-1']), ['stage-8']);
+  assert.equal(arePrerequisitesMet(stage9, ['stage-1', 'stage-8']), true);
+});
+
+test('filterLevelingStages filters by ready mode', () => {
+  // With nothing done, only stage 1 is ready
+  const initialReady = filterLevelingStages(LEVELING_STAGES_LV1_5, [], 'ready', '');
+  assert.equal(initialReady.length, 1);
+  assert.equal(initialReady[0].id, 'stage-1');
+
+  // Once stage 1 is completed, stage 2 and stage 8 are ready
+  const readyAfter1 = filterLevelingStages(LEVELING_STAGES_LV1_5, ['stage-1'], 'ready', '');
+  assert.equal(readyAfter1.length, 2);
+  assert.deepEqual(readyAfter1.map((s) => s.id), ['stage-2', 'stage-8']);
 });
 
 test('loadCompletedStepIds and saveCompletedStepIds persist under wow_forever_lv1_5_guide_v1', () => {
@@ -83,6 +141,7 @@ test('Lv 1-5 guide includes Forever 2026 research and strictly avoids Lv 6+ spoi
         s.missablesWarning,
         s.gamepadAndCombatTip,
         s.futureBenefitTip,
+        s.dependencyNote ?? '',
       ].join(' ')
     ),
     ...FUTURE_BENEFITS_LV1_5.map((f) => `${f.title} ${f.detail}`),

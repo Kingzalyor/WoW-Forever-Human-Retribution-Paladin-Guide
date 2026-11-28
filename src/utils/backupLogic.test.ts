@@ -1,8 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { LEVELING_STAGES_LV1_5 } from '../data/levelingData';
-import { LORE_ERAS } from '../data/loreData';
-import { PREP_DATA } from '../data/prepData';
 import { createCustomCvarEntry } from './cvarsLogic';
 import {
   BACKUP_APP_ID,
@@ -12,12 +10,10 @@ import {
 } from './backupLogic';
 
 const validationSets = {
-  validPrepIds: new Set(PREP_DATA.phases.flatMap((p) => p.items.map((i) => i.id))),
-  validEraIds: new Set(LORE_ERAS.map((e) => e.id)),
   validStepIds: new Set(LEVELING_STAGES_LV1_5.map((s) => s.id)),
 };
 
-test('buildBackupPayload and parseBackupJson round-trip all app state and custom CVars', () => {
+test('buildBackupPayload and parseBackupJson round-trip Lv 1-5 progression and custom CVars', () => {
   const custom = createCustomCvarEntry({
     id: 'custom-1',
     category: 'performance',
@@ -27,8 +23,6 @@ test('buildBackupPayload and parseBackupJson round-trip all app state and custom
   assert.ok(custom);
 
   const payload = buildBackupPayload({
-    prepCheckedIds: ['A1', 'B2'],
-    loreReadEraIds: ['era_1'],
     levelingCompletedStepIds: ['stage-1', 'stage-2'],
     customCvars: [custom],
     exportedAt: '2026-11-27T10:00:00.000Z',
@@ -40,8 +34,6 @@ test('buildBackupPayload and parseBackupJson round-trip all app state and custom
 
   assert.equal(parsed.ok, true);
   if (parsed.ok) {
-    assert.deepEqual(parsed.data.prepCheckedIds, ['A1', 'B2']);
-    assert.deepEqual(parsed.data.loreReadEraIds, ['era_1']);
     assert.deepEqual(parsed.data.levelingCompletedStepIds, ['stage-1', 'stage-2']);
     assert.equal(parsed.data.customCvars?.length, 1);
     assert.equal(parsed.data.customCvars?.[0].command, '/console gxVSync 0');
@@ -56,10 +48,10 @@ test('parseBackupJson rejects malformed JSON and unrelated objects', () => {
   assert.equal(unrelated.ok, false);
 });
 
-test('parseBackupJson filters out unknown IDs safely', () => {
+test('parseBackupJson filters out unknown step IDs safely', () => {
   const partial = parseBackupJson(
     JSON.stringify({
-      prepCheckedIds: ['A1', 'FAKE_ID', 'A1'],
+      levelingCompletedStepIds: ['stage-1', 'FAKE_ID', 'stage-1'],
       customCvars: [{ id: 'c1', category: 'combat', command: 'autoLootDefault 1' }],
     }),
     validationSets
@@ -67,8 +59,7 @@ test('parseBackupJson filters out unknown IDs safely', () => {
 
   assert.equal(partial.ok, true);
   if (partial.ok) {
-    assert.deepEqual(partial.data.prepCheckedIds, ['A1']);
-    assert.equal(partial.data.loreReadEraIds, undefined);
+    assert.deepEqual(partial.data.levelingCompletedStepIds, ['stage-1']);
     assert.equal(partial.data.customCvars?.length, 1);
   }
 });

@@ -1,21 +1,9 @@
 import type { PrepItem, PrepPhase } from '../data/prepData';
 
-export const STORAGE_KEY = 'wow_forever_paladin_prep_v1';
-
-export type FilterMode = 'all' | 'remaining' | 'completed';
-
 export interface StorageLike {
   getItem(key: string): string | null;
   setItem(key: string, value: string): void;
   removeItem?(key: string): void;
-}
-
-export interface ProgressStats {
-  total: number;
-  completed: number;
-  remaining: number;
-  percentage: number;
-  byPhase: Record<string, { total: number; completed: number; percentage: number }>;
 }
 
 export type RichTokenKind = 'text' | 'coord' | 'warning' | 'code' | 'term';
@@ -23,119 +11,6 @@ export type RichTokenKind = 'text' | 'coord' | 'warning' | 'code' | 'term';
 export interface RichToken {
   kind: RichTokenKind;
   value: string;
-}
-
-/**
- * Loads checked item IDs safely from localStorage under wow_forever_paladin_prep_v1.
- */
-export function loadCheckedIds(storage: StorageLike | null | undefined, validIds?: Set<string>): string[] {
-  if (!storage) return [];
-  try {
-    const raw = storage.getItem(STORAGE_KEY);
-    if (!raw) return [];
-    const parsed = JSON.parse(raw);
-    if (!Array.isArray(parsed)) return [];
-    const seen = new Set<string>();
-    const result: string[] = [];
-    for (const entry of parsed) {
-      if (typeof entry === 'string' && !seen.has(entry)) {
-        if (!validIds || validIds.has(entry)) {
-          seen.add(entry);
-          result.push(entry);
-        }
-      }
-    }
-    return result;
-  } catch {
-    return [];
-  }
-}
-
-export function saveCheckedIds(storage: StorageLike | null | undefined, checkedIds: string[]): void {
-  if (!storage) return;
-  try {
-    storage.setItem(STORAGE_KEY, JSON.stringify(checkedIds));
-  } catch {
-    // Ignore storage quota or private-mode errors gracefully
-  }
-}
-
-export function toggleItemChecked(checkedIds: string[], itemId: string): string[] {
-  if (checkedIds.includes(itemId)) {
-    return checkedIds.filter((id) => id !== itemId);
-  }
-  return [...checkedIds, itemId];
-}
-
-export function computeProgressStats(phases: PrepPhase[], checkedIds: string[]): ProgressStats {
-  const checkedSet = new Set(checkedIds);
-  let total = 0;
-  let completed = 0;
-  const byPhase: Record<string, { total: number; completed: number; percentage: number }> = {};
-
-  for (const phase of phases) {
-    const pTotal = phase.items.length;
-    let pCompleted = 0;
-    for (const item of phase.items) {
-      if (checkedSet.has(item.id)) {
-        pCompleted += 1;
-      }
-    }
-    total += pTotal;
-    completed += pCompleted;
-    byPhase[phase.phase_id] = {
-      total: pTotal,
-      completed: pCompleted,
-      percentage: pTotal === 0 ? 0 : Math.round((pCompleted / pTotal) * 100),
-    };
-  }
-
-  return {
-    total,
-    completed,
-    remaining: total - completed,
-    percentage: total === 0 ? 0 : Math.round((completed / total) * 100),
-    byPhase,
-  };
-}
-
-export interface PhaseRadarDatum {
-  phase: string;
-  label: string;
-  percentage: number;
-  completed: number;
-  total: number;
-}
-
-const PHASE_SHORT_LABELS: Record<string, { phase: string; label: string }> = {
-  phase_a: { phase: 'Phase A', label: 'Char & Bank' },
-  phase_b: { phase: 'Phase B', label: 'Lv 1 Setup' },
-  phase_c: { phase: 'Phase C', label: 'Northshire' },
-  phase_d: { phase: 'Phase D', label: 'Lv 6–15' },
-};
-
-export function buildPhaseRadarData(
-  phases: PrepPhase[],
-  stats: ProgressStats
-): PhaseRadarDatum[] {
-  return phases.map((p, index) => {
-    const meta = PHASE_SHORT_LABELS[p.phase_id] ?? {
-      phase: `Phase ${index + 1}`,
-      label: p.phase_id,
-    };
-    const pStats = stats.byPhase[p.phase_id] ?? {
-      total: p.items.length,
-      completed: 0,
-      percentage: 0,
-    };
-    return {
-      phase: meta.phase,
-      label: meta.label,
-      percentage: pStats.percentage,
-      completed: pStats.completed,
-      total: pStats.total,
-    };
-  });
 }
 
 export function itemMatchesSearch(item: PrepItem, query: string): boolean {
@@ -152,27 +27,16 @@ export function itemMatchesSearch(item: PrepItem, query: string): boolean {
 
 export function filterPhases(
   phases: PrepPhase[],
-  checkedIds: string[],
-  filterMode: FilterMode,
   searchQuery: string
 ): PrepPhase[] {
-  const checkedSet = new Set(checkedIds);
   const trimmed = searchQuery.trim();
+  if (!trimmed) return phases;
 
   return phases
-    .map((phase) => {
-      const items = phase.items.filter((item) => {
-        const isDone = checkedSet.has(item.id);
-        if (filterMode === 'remaining' && isDone) return false;
-        if (filterMode === 'completed' && !isDone) return false;
-        if (trimmed && !itemMatchesSearch(item, trimmed)) return false;
-        return true;
-      });
-      return {
-        ...phase,
-        items,
-      };
-    })
+    .map((phase) => ({
+      ...phase,
+      items: phase.items.filter((item) => itemMatchesSearch(item, trimmed)),
+    }))
     .filter((phase) => phase.items.length > 0);
 }
 
@@ -269,9 +133,9 @@ const KEY_GAME_TERMS = [
   'Frozen Throne',
   'Dark Portal',
   'Spoken Places',
-  'Milly\'s Harvest',
+  "Milly's Harvest",
   'A Threat Within',
-  'Garrick\'s Head',
+  "Garrick's Head",
   'Arthas Menethil',
   'Terenas Menethil II',
   'Alonsus Faol',
@@ -387,25 +251,25 @@ const KEY_GAME_TERMS = [
   'Stratholme',
   'Gnomeregan',
   'Tinker Town',
-  'Quel\'Thalas',
-  'Aman\'Thul',
+  "Quel'Thalas",
+  "Aman'Thul",
   'Alexstrasza',
   'Deathwing',
   'Neltharion',
   'Nozdormu',
   'Yogg-Saron',
-  'C\'Thun',
-  'Y\'Shaarj',
-  'N\'Zoth',
+  "C'Thun",
+  "Y'Shaarj",
+  "N'Zoth",
   'Sargeras',
-  'Kil\'jaeden',
+  "Kil'jaeden",
   'Archimonde',
   'Mannoroth',
-  'Mal\'Ganis',
-  'Kel\'Thuzad',
+  "Mal'Ganis",
+  "Kel'Thuzad",
   'Medivh',
-  'Gul\'dan',
-  'Ner\'zhul',
+  "Gul'dan",
+  "Ner'zhul",
   'Turalyon',
   'Khadgar',
   'Thoradin',

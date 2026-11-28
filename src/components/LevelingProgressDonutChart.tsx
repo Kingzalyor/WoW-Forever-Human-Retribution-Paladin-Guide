@@ -1,35 +1,35 @@
 import { PieChart as PieChartIcon } from 'lucide-react';
 import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip } from 'recharts';
-import type { PrepDonutSlice, PrepDonutSummary } from '../utils/overviewLogic';
+import type { LevelingDonutSlice, LevelingDonutSummary } from '../utils/overviewLogic';
 
-interface PrepProgressDonutChartProps {
-  data: PrepDonutSummary;
+interface LevelingProgressDonutChartProps {
+  data: LevelingDonutSummary;
 }
 
-export function PrepProgressDonutChart({ data }: PrepProgressDonutChartProps) {
+export function LevelingProgressDonutChart({ data }: LevelingProgressDonutChartProps) {
   const completedSlice = data.slices[0];
   const remainingSlice = data.slices[1];
 
   return (
     <article
-      data-testid="prep-progress-donut-card"
-      aria-label="Preparation Progress Donut Chart"
+      data-testid="leveling-progress-donut-card"
+      aria-label="Lv 1 to 5 Progression Donut Chart"
       className="flex h-full flex-col justify-between rounded-xl border border-slate-800 bg-[#111a2e] p-5 sm:p-6"
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2 text-xs font-semibold text-amber-300">
           <PieChartIcon className="h-4 w-4 shrink-0" aria-hidden="true" />
-          <h2>Prep Completion Ratio</h2>
+          <h2>Lv 1–5 Progression Ratio</h2>
         </div>
         <span className="font-mono-code text-[11px] tabular-nums text-slate-400 whitespace-nowrap">
-          All 4 Phases · {data.total} items
+          Northshire Valley · {data.total} steps
         </span>
       </div>
 
       <div className="my-3 flex flex-col items-center gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div
           role="img"
-          aria-label={`Preparation items ratio across all phases: Completed ${data.completed} of ${data.total} (${completedSlice.percentage}%), Remaining ${data.remaining} of ${data.total} (${remainingSlice.percentage}%)`}
+          aria-label={`Lv 1 to 5 step ratio: Completed ${data.completed} of ${data.total} (${completedSlice.percentage}%), Remaining ${data.remaining} of ${data.total} (${remainingSlice.percentage}%)`}
           className="relative h-[168px] w-[168px] shrink-0"
         >
           <ResponsiveContainer width="100%" height={168} minWidth={0}>
@@ -56,7 +56,7 @@ export function PrepProgressDonutChart({ data }: PrepProgressDonutChartProps) {
               <Tooltip
                 content={({ active, payload }) => {
                   if (!active || !payload || payload.length === 0) return null;
-                  const slice = payload[0].payload as PrepDonutSlice;
+                  const slice = payload[0].payload as LevelingDonutSlice;
                   return (
                     <div className="rounded-lg border border-slate-700 bg-[#090e1a] px-2.5 py-1.5 text-xs shadow-lg">
                       <div
@@ -68,7 +68,7 @@ export function PrepProgressDonutChart({ data }: PrepProgressDonutChartProps) {
                         {slice.name}
                       </div>
                       <div className="font-mono-code mt-0.5 tabular-nums text-slate-200">
-                        {slice.value} / {data.total} items ({slice.percentage}%)
+                        {slice.value} / {data.total} steps ({slice.percentage}%)
                       </div>
                     </div>
                   );
@@ -79,7 +79,7 @@ export function PrepProgressDonutChart({ data }: PrepProgressDonutChartProps) {
 
           <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center">
             <span
-              data-testid="prep-donut-percentage"
+              data-testid="leveling-donut-percentage"
               className="font-mono-code text-2xl font-bold tabular-nums text-amber-300"
             >
               {data.percentage}%

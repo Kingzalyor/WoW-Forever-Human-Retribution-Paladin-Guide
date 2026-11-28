@@ -2,100 +2,78 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   CURRENT_PATCH,
-  buildPrepDonutData,
+  buildLevelingDonutData,
   computeOverallAppStats,
-  estimateTimeToAdventure,
 } from './overviewLogic';
 
-test('computeOverallAppStats aggregates progress across Prep, Lore, and Lv 1-5 Guide', () => {
+test('computeOverallAppStats links progression strictly to Lv 1-5 Guide steps', () => {
   const zero = computeOverallAppStats({
-    prepCompleted: 0,
-    prepTotal: 23,
-    loreRead: 0,
-    loreTotal: 7,
     levelingCompleted: 0,
     levelingTotal: 11,
+    readyCount: 1,
   });
 
-  assert.equal(zero.totalItems, 41);
+  assert.equal(zero.totalItems, 11);
   assert.equal(zero.totalCompleted, 0);
-  assert.equal(zero.remainingItems, 41);
+  assert.equal(zero.remainingItems, 11);
+  assert.equal(zero.readyCount, 1);
   assert.equal(zero.percentage, 0);
 
   const partial = computeOverallAppStats({
-    prepCompleted: 10,
-    prepTotal: 23,
-    loreRead: 4,
-    loreTotal: 7,
     levelingCompleted: 3,
     levelingTotal: 11,
+    readyCount: 2,
   });
 
-  assert.equal(partial.totalItems, 41);
-  assert.equal(partial.totalCompleted, 17);
-  assert.equal(partial.remainingItems, 24);
-  assert.equal(partial.percentage, 41);
-  assert.deepEqual(
-    partial.modules.map((m) => ({ id: m.id, pct: m.percentage })),
-    [
-      { id: 'prep', pct: 43 },
-      { id: 'lore', pct: 57 },
-      { id: 'lv1to5', pct: 27 },
-    ]
-  );
+  assert.equal(partial.totalItems, 11);
+  assert.equal(partial.totalCompleted, 3);
+  assert.equal(partial.remainingItems, 8);
+  assert.equal(partial.readyCount, 2);
+  assert.equal(partial.percentage, 27);
+
+  const full = computeOverallAppStats({
+    levelingCompleted: 11,
+    levelingTotal: 11,
+    readyCount: 0,
+  });
+
+  assert.equal(full.totalCompleted, 11);
+  assert.equal(full.remainingItems, 0);
+  assert.equal(full.percentage, 100);
 });
 
-test('estimateTimeToAdventure calculates remaining minutes from prep checklist ratio', () => {
-  const start = estimateTimeToAdventure(0, 23);
-  assert.equal(start.estimatedMinutes, 30);
-  assert.equal(start.displayDuration, '30 min');
-  assert.equal(start.remainingItems, 23);
-  assert.equal(start.isReadyToLaunch, false);
-
-  const fiveDone = estimateTimeToAdventure(5, 23);
-  assert.equal(fiveDone.estimatedMinutes, 23);
-  assert.equal(fiveDone.displayDuration, '23 min');
-  assert.equal(fiveDone.completedRatioPercent, 22);
-
-  const almostDone = estimateTimeToAdventure(22, 23);
-  assert.equal(almostDone.estimatedMinutes, 1);
-  assert.equal(almostDone.displayDuration, '1 min');
-
-  const done = estimateTimeToAdventure(23, 23);
-  assert.equal(done.estimatedMinutes, 0);
-  assert.equal(done.displayDuration, 'Ready Now');
-  assert.equal(done.isReadyToLaunch, true);
-});
-
-test('buildPrepDonutData computes completed vs remaining ratio across all phases', () => {
-  const zero = buildPrepDonutData(0, 23);
+test('buildLevelingDonutData computes completed vs remaining ratio for Lv 1-5 steps', () => {
+  const zero = buildLevelingDonutData(0, 11, 1);
   assert.equal(zero.completed, 0);
-  assert.equal(zero.remaining, 23);
+  assert.equal(zero.remaining, 11);
+  assert.equal(zero.readyCount, 1);
   assert.equal(zero.percentage, 0);
   assert.deepEqual(
     zero.slices.map((s) => ({ key: s.key, value: s.value, pct: s.percentage })),
     [
       { key: 'completed', value: 0, pct: 0 },
-      { key: 'remaining', value: 23, pct: 100 },
+      { key: 'remaining', value: 11, pct: 100 },
     ]
   );
 
-  const mid = buildPrepDonutData(12, 23);
-  assert.equal(mid.completed, 12);
-  assert.equal(mid.remaining, 11);
-  assert.equal(mid.percentage, 52);
+  const mid = buildLevelingDonutData(6, 11, 2);
+  assert.equal(mid.completed, 6);
+  assert.equal(mid.remaining, 5);
+  assert.equal(mid.readyCount, 2);
+  assert.equal(mid.percentage, 55);
   assert.deepEqual(
     mid.slices.map((s) => ({ key: s.key, value: s.value, pct: s.percentage })),
     [
-      { key: 'completed', value: 12, pct: 52 },
-      { key: 'remaining', value: 11, pct: 48 },
+      { key: 'completed', value: 6, pct: 55 },
+      { key: 'remaining', value: 5, pct: 45 },
     ]
   );
 
-  const full = buildPrepDonutData(30, 23);
-  assert.equal(full.completed, 23);
-  assert.equal(full.remaining, 0);
-  assert.equal(full.percentage, 100);
+  const clamped = buildLevelingDonutData(20, 11, 5);
+  assert.equal(clamped.completed, 11);
+  assert.equal(clamped.remaining, 0);
+  assert.equal(clamped.readyCount, 0);
+  assert.equal(clamped.percentage, 100);
 });
 
 test('CURRENT_PATCH matches target WoW Forever build 1.60.1.71139', () => {

@@ -1,39 +1,33 @@
 import {
   AlertTriangle,
-  ArrowLeft,
-  BookMarked,
-  BookOpen,
+  ArrowRight,
   Check,
-  ChevronDown,
-  Compass,
   Copy,
-  Gamepad2,
-  ListChecks,
+  GitFork,
+  Lock,
   MapPin,
   Search,
   SearchX,
   Sparkles,
   Terminal,
-  Volume2,
   X,
 } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import {
-  FOREVER_VS_CLASSIC_NOTES,
-  FUTURE_BENEFITS_LV1_5,
-  LEVELING_RITUAL_RULES,
   LEVELING_STAGES_LV1_5,
   LV1_5_MACROS,
-  NORTHSHIRE_MASTER_CHECKLIST,
   QUICK_LOOP_SUMMARY_LV1_5,
 } from '../data/levelingData';
-import { getAllLoreTooltipEntries } from '../utils/loreTooltipLogic';
 import {
+  arePrerequisitesMet,
   computeLevelingStats,
   filterLevelingStages,
+  getMissingPrerequisiteIds,
+  getStepDependencyStatus,
   type LevelingFilterMode,
 } from '../utils/levelingLogic';
 import { LoreTooltipProvider } from './LoreTooltipProvider';
+import { Lv6To15RoadmapTimeline } from './Lv6To15RoadmapTimeline';
 import { RichText } from './RichText';
 
 interface LevelingGuidePageProps {
@@ -54,7 +48,7 @@ export function LevelingGuidePage({
   const [filterMode, setFilterMode] = useState<LevelingFilterMode>('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [copiedMacroId, setCopiedMacroId] = useState<string | null>(null);
-  const [showMasterChecklist, setShowMasterChecklist] = useState(true);
+  const [highlightedStepId, setHighlightedStepId] = useState<string | null>(null);
 
   const handleCopyMacro = (id: string, text: string) => {
     onCopyCommand(text);
@@ -80,13 +74,30 @@ export function LevelingGuidePage({
     [completedStepIds, filterMode, searchQuery]
   );
 
+  const handleJumpToStep = (targetId: string) => {
+    const isVisible = visibleStages.some((s) => s.id === targetId);
+    if (!isVisible) {
+      setFilterMode('all');
+      setSearchQuery('');
+    }
+    window.setTimeout(() => {
+      const el = document.getElementById(targetId);
+      if (el) {
+        el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        setHighlightedStepId(targetId);
+        window.setTimeout(() => {
+          setHighlightedStepId((prev) => (prev === targetId ? null : prev));
+        }, 2500);
+      }
+    }, isVisible ? 10 : 120);
+  };
+
   const filters: { id: LevelingFilterMode; label: string; count: number }[] = [
     { id: 'all', label: 'All Steps', count: stats.total },
+    { id: 'ready', label: 'Ready to Do', count: stats.ready },
     { id: 'remaining', label: 'Remaining', count: stats.remaining },
     { id: 'completed', label: 'Completed', count: stats.completed },
   ];
-
-  const loreTooltipCount = getAllLoreTooltipEntries().length;
 
   return (
     <LoreTooltipProvider>
@@ -101,7 +112,7 @@ export function LevelingGuidePage({
                   ·
                 </span>
                 <span className="text-blue-300">
-                  WoW: Forever (2026 / Patch 1.60.1) · Human Paladin · Spoiler-Free (Lv. 1–5)
+                  : World of Warcraft: Forever (2026) / (Patch 1.60.1) · Human Retribution Paladin · Spoiler-Free (Lv. 1–5)
                 </span>
               </p>
               <h1 className="font-display text-2xl font-bold tracking-tight text-slate-50 sm:text-3xl text-balance">
@@ -145,7 +156,7 @@ export function LevelingGuidePage({
                 <span data-testid="lv1to5-counter" className="inline-flex items-center gap-1.5">
                   <MapPin className="h-3.5 w-3.5 text-amber-400" aria-hidden="true" />
                   <span>
-                    {stats.completed} / {stats.total} steps done
+                    {stats.completed} / {stats.total} steps done ({stats.ready} ready)
                   </span>
                 </span>
                 {stats.completed > 0 && (
@@ -160,158 +171,9 @@ export function LevelingGuidePage({
               </div>
             </div>
           </div>
-
-          {/* Non-Stop Rituals & Missables Strip */}
-          <div className="mt-6 grid grid-cols-1 gap-4 border-t border-slate-800/80 pt-5 md:grid-cols-3">
-            {LEVELING_RITUAL_RULES.map((rule) => {
-              const Icon =
-                rule.kind === 'journal'
-                  ? BookMarked
-                  : rule.kind === 'spoken'
-                    ? Volume2
-                    : AlertTriangle;
-              const iconColor =
-                rule.kind === 'journal'
-                  ? 'text-amber-400'
-                  : rule.kind === 'spoken'
-                    ? 'text-blue-300'
-                    : 'text-rose-400';
-              const titleColor =
-                rule.kind === 'journal'
-                  ? 'text-amber-200'
-                  : rule.kind === 'spoken'
-                    ? 'text-blue-200'
-                    : 'text-rose-200';
-
-              return (
-                <div key={rule.id} className="space-y-1.5">
-                  <div className={`flex items-center gap-2 text-xs font-semibold ${titleColor}`}>
-                    <Icon className={`h-4 w-4 shrink-0 ${iconColor}`} aria-hidden="true" />
-                    <span>
-                      <RichText text={rule.title} enableLoreTooltips />
-                    </span>
-                  </div>
-                  <p className="text-[11px] font-medium text-slate-400">{rule.trigger}</p>
-                  <p className="text-xs leading-relaxed text-slate-300">
-                    <RichText text={rule.detail} enableLoreTooltips />
-                  </p>
-                </div>
-              );
-            })}
-          </div>
         </section>
 
-        {/* Forever (2026 / Patch 1.60.1) vs Classic Key Differences */}
-        <section
-          aria-label="WoW Forever Patch 1.60.1 Differences in Northshire Valley"
-          data-testid="forever-differences-section"
-          className="rounded-xl border border-slate-800 bg-[#111a2e] p-5 sm:p-6"
-        >
-          <div className="flex flex-col gap-1 border-b border-slate-800/80 pb-3.5 sm:flex-row sm:items-baseline sm:justify-between">
-            <div className="flex items-center gap-2">
-              <Sparkles className="h-4 w-4 shrink-0 text-amber-400" aria-hidden="true" />
-              <h2 className="font-display text-base font-bold text-slate-100 sm:text-lg">
-                WoW: Forever (2026) Northshire Differences &amp; Patch 1.60.1 Quirks
-              </h2>
-            </div>
-            <span className="font-mono-code text-xs text-blue-300 whitespace-nowrap">
-              Verified Nov 2026 Ruleset
-            </span>
-          </div>
-
-          <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2">
-            {FOREVER_VS_CLASSIC_NOTES.map((note) => {
-              const isWarn = note.severity === 'warning';
-              return (
-                <div
-                  key={note.id}
-                  className={`rounded-lg border p-4 space-y-1.5 ${
-                    isWarn
-                      ? 'border-rose-500/35 bg-[#151324]'
-                      : 'border-slate-800/90 bg-[#0c1324]'
-                  }`}
-                >
-                  <div className="flex items-center gap-2 text-[11px] font-mono-code font-semibold">
-                    {isWarn ? (
-                      <AlertTriangle className="h-3.5 w-3.5 shrink-0 text-rose-400" aria-hidden="true" />
-                    ) : (
-                      <Sparkles className="h-3.5 w-3.5 shrink-0 text-amber-400" aria-hidden="true" />
-                    )}
-                    <span className={isWarn ? 'text-rose-300' : 'text-amber-300'}>
-                      {note.badge}
-                    </span>
-                  </div>
-                  <h3 className="text-sm font-bold text-slate-100">
-                    <RichText text={note.title} enableLoreTooltips />
-                  </h3>
-                  <p className="text-xs leading-relaxed text-slate-300">
-                    <RichText text={note.detail} enableLoreTooltips />
-                  </p>
-                </div>
-              );
-            })}
-          </div>
-        </section>
-
-        {/* Master Checklist: Zero Missables & Vendors in Northshire Valley */}
-        <section
-          aria-label="Master Checklist: Northshire Valley Missables and Vendors"
-          data-testid="northshire-master-checklist"
-          className="overflow-hidden rounded-xl border border-slate-800 bg-[#111a2e]"
-        >
-          <button
-            type="button"
-            onClick={() => setShowMasterChecklist((prev) => !prev)}
-            aria-expanded={showMasterChecklist}
-            className="flex w-full items-center justify-between gap-4 border-b border-slate-800/80 bg-[#141f36] px-5 py-4 text-left transition-colors hover:bg-[#182540] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 sm:px-6"
-          >
-            <div className="space-y-0.5">
-              <div className="flex items-center gap-2 text-xs font-semibold text-amber-300">
-                <ListChecks className="h-4 w-4 shrink-0" aria-hidden="true" />
-                <span>Zero-Missables Reference ({NORTHSHIRE_MASTER_CHECKLIST.length} Points)</span>
-              </div>
-              <h2 className="font-display text-base font-bold text-slate-100 sm:text-lg">
-                Master Checklist: Missables, Rare Mob, Chests &amp; Vendors
-              </h2>
-            </div>
-            <ChevronDown
-              className={`h-5 w-5 shrink-0 text-slate-400 transition-transform duration-150 ${
-                showMasterChecklist ? 'rotate-180' : ''
-              }`}
-              aria-hidden="true"
-            />
-          </button>
-
-          {showMasterChecklist && (
-            <div className="grid grid-cols-1 gap-4 p-5 sm:grid-cols-2 lg:grid-cols-3 sm:p-6">
-              {NORTHSHIRE_MASTER_CHECKLIST.map((item) => (
-                <div
-                  key={item.id}
-                  className="flex flex-col justify-between gap-2 rounded-lg border border-slate-800/90 bg-[#0c1324] p-4"
-                >
-                  <div className="space-y-1.5">
-                    <p className="font-mono-code text-[11px] font-semibold text-blue-300">
-                      {item.category}
-                    </p>
-                    <h3 className="text-xs font-bold leading-snug text-amber-100 sm:text-sm">
-                      <RichText text={item.title} enableLoreTooltips />
-                    </h3>
-                    <p className="text-xs leading-relaxed text-slate-300">
-                      <RichText text={item.detail} enableLoreTooltips />
-                    </p>
-                  </div>
-                  {item.verificationNote && (
-                    <p className="border-t border-slate-800/80 pt-2 text-[11px] text-amber-200/85">
-                      <RichText text={item.verificationNote} enableLoreTooltips />
-                    </p>
-                  )}
-                </div>
-              ))}
-            </div>
-          )}
-        </section>
-
-        {/* LARGEST SECTION: Step-by-Step Leveling Guide (Lv. 1–5) */}
+        {/* Streamlined Step-by-Step Leveling Guide (Lv. 1–5) */}
         <section
           aria-label="Leveling Guide (Lv. 1–5)"
           data-testid="leveling-guide-main-section"
@@ -319,25 +181,41 @@ export function LevelingGuidePage({
         >
           <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
             <div>
-              <h2 className="font-display text-xl font-bold tracking-wide text-amber-300 sm:text-2xl">
-                Leveling Guide (Lv. 1–5) — 11-Step Route &amp; Missables
+              <h2 className="font-display text-lg font-bold tracking-wide text-amber-300 sm:text-xl">
+                11-Step Chronological Route &amp; Quest Flow
               </h2>
-              <p className="mt-1 text-sm text-slate-400">
-                ทำตามลำดับทีละ Step จากเควสต์เลเวลน้อยที่สุดขึ้นไป (Lv 1 → Lv 5) พร้อมจุดฟัง Spoken Places, เปิด Chronicle Journal และทริคจอยที่ Ping ~150 ms
-              </p>
-              <p
-                data-testid="lore-tooltips-hint"
-                className="mt-1.5 inline-flex items-center gap-1.5 text-xs text-amber-200/90"
-              >
-                <BookOpen className="h-3.5 w-3.5 shrink-0 text-amber-400" aria-hidden="true" />
-                <span>
-                  Lore Tooltips Active ({loreTooltipCount} Northshire entries) — ชี้หรือแตะคำที่มีเส้นประเพื่ออ่านปูมหลังและจุดเช็ก Chronicle แบบไม่สปอยล์
-                </span>
+              <p className="mt-1 text-xs text-slate-400 sm:text-sm">
+                ทำตามลำดับเควสต์เลเวลน้อยที่สุดขึ้นไป (Lv 1 → Lv 5) ไฮไลต์ชัดเจนว่าเควสต์ไหนต้องทำก่อน-หลัง และเชื่อมต่อไปยังขั้นตอนใด
               </p>
             </div>
             <span className="font-mono-code text-xs tabular-nums text-slate-400 whitespace-nowrap">
-              {stats.total} Steps · Northshire Valley
+              {searchQuery ? `Showing ${visibleStages.length} of ${stats.total}` : `${stats.total} Steps`} · Northshire Valley
             </span>
+          </div>
+
+          {/* Flow & Dependency Legend Banner */}
+          <div
+            data-testid="dependency-legend"
+            className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-slate-800 bg-[#0c1324] px-4 py-2.5 text-xs text-slate-300"
+          >
+            <div className="flex flex-wrap items-center gap-3">
+              <span className="font-semibold text-amber-300 flex items-center gap-1.5">
+                <GitFork className="h-3.5 w-3.5 text-amber-400" aria-hidden="true" />
+                <span>สถานะเงื่อนไขเควสต์:</span>
+              </span>
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/40 bg-emerald-950/40 px-2 py-0.5 text-[11px] text-emerald-300">
+                <Check className="h-3 w-3 text-emerald-400" aria-hidden="true" />
+                <span>เสร็จแล้ว (Done)</span>
+              </span>
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-400/50 bg-amber-950/40 px-2 py-0.5 text-[11px] text-amber-300">
+                <Sparkles className="h-3 w-3 text-amber-400" aria-hidden="true" />
+                <span>พร้อมทำทันที (Prerequisites Met)</span>
+              </span>
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-700 bg-slate-900 px-2 py-0.5 text-[11px] text-slate-400">
+                <Lock className="h-3 w-3 text-slate-400" aria-hidden="true" />
+                <span>รอดำเนินการก่อน (Prerequisites Pending)</span>
+              </span>
+            </div>
           </div>
 
           {/* Filter & Search Bar */}
@@ -425,25 +303,37 @@ export function LevelingGuidePage({
               </button>
             </div>
           ) : (
-            <div className="space-y-6">
+            <div className="space-y-4">
               {visibleStages.map((stage) => {
                 const isDone = completedSet.has(stage.id);
                 const isEliteStep = stage.badgeTag.includes('ELITE');
+                const dependencyStatus = getStepDependencyStatus(stage, completedSet);
+                const isReady = dependencyStatus === 'ready' || dependencyStatus === 'starting';
+                const missingPrereqs = getMissingPrerequisiteIds(stage, completedSet);
+                const isHighlighted = highlightedStepId === stage.id;
+
                 return (
                   <article
                     key={stage.id}
                     id={stage.id}
                     data-testid={`leveling-${stage.id}`}
-                    className={`overflow-hidden rounded-xl border transition-colors ${
+                    data-dependency-status={dependencyStatus}
+                    className={`overflow-hidden rounded-xl border transition-all duration-300 ${
+                      isHighlighted
+                        ? 'ring-2 ring-amber-400 ring-offset-2 ring-offset-[#090e1a] shadow-[0_0_25px_rgba(251,191,36,0.3)]'
+                        : ''
+                    } ${
                       isDone
-                        ? 'border-emerald-500/30 bg-[#0e172a]'
-                        : isEliteStep
-                          ? 'border-rose-500/40 bg-[#111a2e]'
-                          : 'border-slate-800 bg-[#111a2e]'
+                        ? 'border-emerald-500/35 bg-[#0e172a]'
+                        : isReady
+                          ? 'border-amber-400/50 bg-[#121c32] shadow-[0_0_15px_rgba(251,191,36,0.06)]'
+                          : isEliteStep
+                            ? 'border-rose-500/40 bg-[#131b2e]'
+                            : 'border-slate-800 bg-[#111a2e]'
                     }`}
                   >
                     {/* Step Header */}
-                    <div className="flex flex-col gap-3 border-b border-slate-800/90 bg-[#141f36] px-5 py-4 sm:flex-row sm:items-start sm:justify-between sm:px-6">
+                    <div className="flex flex-col gap-3 border-b border-slate-800/90 bg-[#141f36] px-5 py-3.5 sm:flex-row sm:items-start sm:justify-between sm:px-6">
                       <div className="min-w-0 space-y-1.5">
                         <div className="flex flex-wrap items-center gap-2 text-xs text-slate-400">
                           <span className="font-mono-code font-semibold text-amber-400">
@@ -465,6 +355,40 @@ export function LevelingGuidePage({
                           <span className="text-slate-300">
                             <RichText text={stage.zone} isCompleted={isDone} enableLoreTooltips />
                           </span>
+                          <span aria-hidden="true">·</span>
+
+                          {/* Visual Dependency Status Badge */}
+                          {isDone ? (
+                            <span
+                              data-testid={`status-badge-${stage.id}`}
+                              className="inline-flex items-center gap-1 rounded-full border border-emerald-500/40 bg-emerald-950/60 px-2 py-0.5 text-[11px] font-semibold text-emerald-300"
+                            >
+                              <Check className="h-3 w-3 text-emerald-400" aria-hidden="true" />
+                              <span>Step Completed</span>
+                            </span>
+                          ) : isReady ? (
+                            <span
+                              data-testid={`status-badge-${stage.id}`}
+                              className="inline-flex items-center gap-1 rounded-full border border-amber-400/60 bg-amber-950/60 px-2 py-0.5 text-[11px] font-semibold text-amber-300"
+                            >
+                              <Sparkles className="h-3 w-3 text-amber-400" aria-hidden="true" />
+                              <span>
+                                {stage.stageNumber === 1
+                                  ? 'Starting Step · Ready'
+                                  : 'Prerequisites Met · Ready to Do'}
+                              </span>
+                            </span>
+                          ) : (
+                            <span
+                              data-testid={`status-badge-${stage.id}`}
+                              className="inline-flex items-center gap-1 rounded-full border border-slate-700 bg-slate-900 px-2 py-0.5 text-[11px] font-semibold text-slate-400"
+                            >
+                              <Lock className="h-3 w-3 text-rose-400/80" aria-hidden="true" />
+                              <span>
+                                Prerequisites Pending ({missingPrereqs.length} left)
+                              </span>
+                            </span>
+                          )}
                         </div>
 
                         <h3
@@ -474,14 +398,6 @@ export function LevelingGuidePage({
                         >
                           <RichText text={stage.title} isCompleted={isDone} enableLoreTooltips />
                         </h3>
-
-                        <p className="text-xs leading-relaxed text-slate-300 sm:text-sm">
-                          <RichText
-                            text={stage.objectiveSummary}
-                            isCompleted={isDone}
-                            enableLoreTooltips
-                          />
-                        </p>
                       </div>
 
                       <button
@@ -506,20 +422,161 @@ export function LevelingGuidePage({
                       </button>
                     </div>
 
-                    {/* Step Body */}
-                    <div className="space-y-5 px-5 py-5 sm:px-6">
-                      {/* Numbered Quest Order */}
-                      <div className="space-y-2.5">
-                        <h4 className="text-xs font-semibold tracking-wide text-slate-400">
+                    {/* Step Body: Flattened single-page flow */}
+                    <div className="space-y-4 px-5 py-4 sm:px-6">
+                      <p className="text-xs leading-relaxed text-slate-300 sm:text-sm">
+                        <RichText
+                          text={stage.objectiveSummary}
+                          isCompleted={isDone}
+                          enableLoreTooltips
+                        />
+                      </p>
+
+                      {/* Interactive Quest Flow & Dependencies Ribbon */}
+                      <div
+                        data-testid={`dependency-box-${stage.id}`}
+                        className="rounded-lg border border-slate-800/90 bg-[#0c1324] p-3.5 space-y-3"
+                      >
+                        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800/80 pb-2">
+                          <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-amber-300">
+                            <GitFork className="h-3.5 w-3.5 text-amber-400" aria-hidden="true" />
+                            <span>Quest Flow &amp; Dependencies / ลำดับและความเชื่อมโยง</span>
+                          </div>
+                          <span className="font-mono-code text-[11px] text-slate-400">
+                            Step {stage.stageNumber} of {stats.total}
+                          </span>
+                        </div>
+
+                        <div className="grid grid-cols-1 gap-3.5 md:grid-cols-2">
+                          {/* Prerequisites column */}
+                          <div className="space-y-1.5">
+                            <span className="text-[11px] font-semibold text-slate-400 uppercase tracking-wide flex items-center gap-1.5">
+                              <Lock className="h-3 w-3 text-slate-400" aria-hidden="true" />
+                              <span>Prerequisites (เควสต์ที่ต้องเสร็จก่อนหน้านี้):</span>
+                            </span>
+                            {stage.prerequisiteStepIds && stage.prerequisiteStepIds.length > 0 ? (
+                              <div className="flex flex-wrap gap-1.5">
+                                {stage.prerequisiteStepIds.map((pId) => {
+                                  const pStage = LEVELING_STAGES_LV1_5.find((s) => s.id === pId);
+                                  const pDone = completedSet.has(pId);
+                                  return (
+                                    <button
+                                      key={pId}
+                                      type="button"
+                                      onClick={() => handleJumpToStep(pId)}
+                                      title={`คลิกเพื่อเลื่อนไปยัง ${pStage ? `Step ${pStage.stageNumber}: ${pStage.title}` : pId}`}
+                                      className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 ${
+                                        pDone
+                                          ? 'border border-emerald-500/40 bg-emerald-950/40 text-emerald-300 hover:bg-emerald-900/50'
+                                          : 'border border-rose-500/40 bg-rose-950/40 text-rose-300 hover:bg-rose-900/50 hover:border-rose-400'
+                                      }`}
+                                    >
+                                      {pDone ? (
+                                        <Check className="h-3 w-3 text-emerald-400 shrink-0" aria-hidden="true" />
+                                      ) : (
+                                        <Lock className="h-3 w-3 text-rose-400 shrink-0" aria-hidden="true" />
+                                      )}
+                                      <span>
+                                        Step {pStage?.stageNumber ?? pId}: {pStage ? pStage.title.split(':')[1]?.trim() : pId}
+                                      </span>
+                                      <span className="font-mono-code text-[10px] opacity-80">
+                                        {pDone ? '✓ เสร็จแล้ว' : '⚠ ต้องทำก่อน'}
+                                      </span>
+                                    </button>
+                                  );
+                                })}
+                              </div>
+                            ) : (
+                              <div className="inline-flex items-center gap-1.5 rounded-md border border-blue-500/30 bg-blue-950/30 px-2.5 py-1 text-xs text-blue-200">
+                                <Sparkles className="h-3 w-3 text-blue-400 shrink-0" aria-hidden="true" />
+                                <span>ไม่มีเควสต์บังคับก่อนหน้า (ก้าวแรกของโซน สามารถเริ่มได้ทันที)</span>
+                              </div>
+                            )}
+                          </div>
+
+                          {/* Unlocks column */}
+                          <div className="space-y-1.5">
+                            <span className="text-[11px] font-semibold text-slate-400 uppercase tracking-wide flex items-center gap-1.5">
+                              <ArrowRight className="h-3 w-3 text-amber-400" aria-hidden="true" />
+                              <span>Unlocks (ปลดล็อกขั้นตอนถัดไป):</span>
+                            </span>
+                            {stage.unlocksStepIds && stage.unlocksStepIds.length > 0 ? (
+                              <div className="flex flex-wrap gap-1.5">
+                                {stage.unlocksStepIds.map((uId) => {
+                                  const uStage = LEVELING_STAGES_LV1_5.find((s) => s.id === uId);
+                                  const uDone = completedSet.has(uId);
+                                  return (
+                                    <button
+                                      key={uId}
+                                      type="button"
+                                      onClick={() => handleJumpToStep(uId)}
+                                      title={`คลิกเพื่อเลื่อนไปยัง ${uStage ? `Step ${uStage.stageNumber}: ${uStage.title}` : uId}`}
+                                      className="inline-flex items-center gap-1.5 rounded-md border border-slate-700 bg-slate-900/90 px-2.5 py-1 text-xs font-medium text-slate-300 transition-all hover:border-amber-400/60 hover:text-amber-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
+                                    >
+                                      <ArrowRight className="h-3 w-3 text-amber-400 shrink-0" aria-hidden="true" />
+                                      <span>
+                                        Step {uStage?.stageNumber ?? uId}: {uStage ? uStage.title.split(':')[1]?.trim() : uId}
+                                      </span>
+                                      {uDone && (
+                                        <span className="font-mono-code text-[10px] text-emerald-400">
+                                          ✓ Done
+                                        </span>
+                                      )}
+                                    </button>
+                                  );
+                                })}
+                              </div>
+                            ) : (
+                              <div className="inline-flex items-center gap-1.5 rounded-md border border-amber-500/30 bg-amber-950/30 px-2.5 py-1 text-xs text-amber-200">
+                                <span>🏁 ประตูทางออก Northshire Valley — มุ่งหน้าสู่ Goldshire</span>
+                              </div>
+                            )}
+                          </div>
+                        </div>
+
+                        {/* Dependency Note Box */}
+                        {stage.dependencyNote && (
+                          <div
+                            className={`rounded-md border p-2.5 text-xs leading-relaxed ${
+                              stage.id === 'stage-8' || stage.id === 'stage-9'
+                                ? 'border-amber-500/60 bg-amber-950/30 text-amber-200'
+                                : 'border-blue-900/50 bg-blue-950/20 text-slate-300'
+                            }`}
+                          >
+                            <div className="flex items-start gap-2">
+                              <AlertTriangle
+                                className={`h-4 w-4 shrink-0 mt-0.5 ${
+                                  stage.id === 'stage-8' || stage.id === 'stage-9'
+                                    ? 'text-amber-400'
+                                    : 'text-blue-400'
+                                }`}
+                                aria-hidden="true"
+                              />
+                              <div>
+                                <span className="font-semibold text-amber-300 block mb-0.5">
+                                  {stage.id === 'stage-8' || stage.id === 'stage-9'
+                                    ? '⚡ กฎสำคัญเฉพาะ WoW: Forever (Nov 2026 Quirk)'
+                                    : 'ลำดับเงื่อนไขเควสต์ (Quest Dependency Flow)'}
+                                </span>
+                                <p>{stage.dependencyNote}</p>
+                              </div>
+                            </div>
+                          </div>
+                        )}
+                      </div>
+
+                      {/* Quest Order List */}
+                      <div className="rounded-lg border border-slate-800/80 bg-[#0c1324] p-3.5 space-y-2">
+                        <h4 className="text-[11px] font-semibold tracking-wide text-amber-300 uppercase">
                           Quest Order (Lowest Level First)
                         </h4>
-                        <ol className="space-y-2">
+                        <ol className="space-y-1.5">
                           {stage.questOrder.map((step, qIdx) => (
                             <li
                               key={qIdx}
-                              className="flex items-start gap-3 text-sm leading-[1.75] text-slate-200"
+                              className="flex items-start gap-2.5 text-xs sm:text-sm leading-relaxed text-slate-200"
                             >
-                              <span className="font-mono-code mt-0.5 shrink-0 text-xs font-semibold tabular-nums text-amber-400">
+                              <span className="font-mono-code shrink-0 text-xs font-semibold tabular-nums text-amber-400">
                                 0{qIdx + 1}.
                               </span>
                               <span>
@@ -530,79 +587,25 @@ export function LevelingGuidePage({
                         </ol>
                       </div>
 
-                      {/* Spoken Places + Chronicle Journal + Missables */}
-                      <div className="grid grid-cols-1 gap-4 border-t border-slate-800/80 pt-4 md:grid-cols-3">
-                        <div className="space-y-1">
-                          <div className="flex items-center gap-1.5 text-xs font-semibold text-blue-300">
-                            <Volume2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                            <span>Spoken Places &amp; DialogueUI</span>
-                          </div>
-                          <p className="text-xs leading-[1.7] text-slate-300">
-                            <RichText
-                              text={stage.spokenPlacesTrigger}
-                              isCompleted={isDone}
-                              enableLoreTooltips
-                            />
-                          </p>
+                      {/* Unified Single-Line Lore & Tactical Tips */}
+                      <div className="grid grid-cols-1 gap-2.5 text-xs text-slate-300 border-t border-slate-800/80 pt-3">
+                        <div className="flex items-start gap-2">
+                          <span className="font-semibold text-blue-300 shrink-0">Spoken / Chronicle:</span>
+                          <span className="leading-relaxed">
+                            <RichText text={`${stage.spokenPlacesTrigger} | ${stage.chronicleJournalTrigger}`} isCompleted={isDone} enableLoreTooltips />
+                          </span>
                         </div>
-
-                        <div className="space-y-1">
-                          <div className="flex items-center gap-1.5 text-xs font-semibold text-amber-300">
-                            <BookMarked className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                            <span>Chronicle Journal [สำคัญ]</span>
-                          </div>
-                          <p className="text-xs leading-[1.7] text-slate-200">
-                            <RichText
-                              text={stage.chronicleJournalTrigger}
-                              isCompleted={isDone}
-                              enableLoreTooltips
-                            />
-                          </p>
+                        <div className="flex items-start gap-2">
+                          <span className="font-semibold text-rose-300 shrink-0">Missable Alert:</span>
+                          <span className="leading-relaxed">
+                            <RichText text={stage.missablesWarning} isCompleted={isDone} enableLoreTooltips />
+                          </span>
                         </div>
-
-                        <div className="space-y-1">
-                          <div className="flex items-center gap-1.5 text-xs font-semibold text-rose-300">
-                            <AlertTriangle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                            <span>Missable Alert</span>
-                          </div>
-                          <p className="text-xs leading-[1.7] text-slate-300">
-                            <RichText
-                              text={stage.missablesWarning}
-                              isCompleted={isDone}
-                              enableLoreTooltips
-                            />
-                          </p>
-                        </div>
-                      </div>
-
-                      {/* Gamepad Execution + Future Benefit Row */}
-                      <div className="grid grid-cols-1 gap-4 border-t border-slate-800/80 pt-4 md:grid-cols-2">
-                        <div className="space-y-1">
-                          <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-300">
-                            <Gamepad2 className="h-3.5 w-3.5 shrink-0 text-blue-400" aria-hidden="true" />
-                            <span>Controller &amp; Ping ~150ms Execution</span>
-                          </div>
-                          <p className="text-xs leading-[1.7] text-slate-300">
-                            <RichText
-                              text={stage.gamepadAndCombatTip}
-                              isCompleted={isDone}
-                              enableLoreTooltips
-                            />
-                          </p>
-                        </div>
-
-                        <div className="space-y-1">
-                          <div className="flex items-center gap-1.5 text-xs font-semibold text-emerald-300">
-                            <Compass className="h-3.5 w-3.5 shrink-0 text-emerald-400" aria-hidden="true" />
-                            <span>คำแนะนำเพื่อผลประโยชน์ในอนาคต</span>
-                          </div>
-                          <p className="text-xs leading-[1.7] text-slate-300">
-                            <RichText
-                              text={stage.futureBenefitTip}
-                              isCompleted={isDone}
-                              enableLoreTooltips
-                            />
-                          </p>
+                        <div className="flex items-start gap-2">
+                          <span className="font-semibold text-amber-200 shrink-0">Controller &amp; Future:</span>
+                          <span className="leading-relaxed">
+                            <RichText text={`${stage.gamepadAndCombatTip} — ${stage.futureBenefitTip}`} isCompleted={isDone} enableLoreTooltips />
+                          </span>
                         </div>
                       </div>
                     </div>
@@ -651,50 +654,59 @@ export function LevelingGuidePage({
           data-testid="lv1to5-macros-section"
           className="overflow-hidden rounded-xl border border-slate-800 bg-[#111a2e]"
         >
-          <div className="flex flex-col gap-1 border-b border-slate-800/90 bg-[#141f36] px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
-            <div className="space-y-1">
+          <div className="flex flex-col gap-1 border-b border-slate-800/90 bg-[#141f36] px-5 py-3.5 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+            <div className="space-y-0.5">
               <div className="flex items-center gap-2 text-xs font-semibold text-amber-300">
                 <Terminal className="h-4 w-4 shrink-0" aria-hidden="true" />
-                <span>Controller Macros (Lv. 1–5 Only)</span>
+                <span>Controller Macros (Lv. 1–5 Quick Reference)</span>
               </div>
-              <h2 className="font-display text-base font-bold text-slate-100 sm:text-lg">
-                Essential Lv. 1–5 Paladin Macros for GameSir Nova 2 Lite
+              <h2 className="font-display text-base font-bold text-slate-100">
+                Essential Lv. 1–5 Paladin Combat Macros
               </h2>
             </div>
-            <span className="font-mono-code text-xs tabular-nums text-slate-400 whitespace-nowrap">
-              {LV1_5_MACROS.length} Macros · Spoiler-Free
-            </span>
+            <div className="flex items-center gap-3">
+              <span className="font-mono-code text-xs tabular-nums text-slate-400 whitespace-nowrap">
+                {LV1_5_MACROS.length} Macros · Spoiler-Free
+              </span>
+              <button
+                type="button"
+                onClick={onGoToPrep}
+                className="text-xs font-medium text-blue-300 hover:text-blue-200 underline underline-offset-2 whitespace-nowrap"
+              >
+                Full Setup in Setup Guide →
+              </button>
+            </div>
           </div>
 
-          <ul className="divide-y divide-slate-800/80">
+          <div className="grid grid-cols-1 gap-3 p-4 md:grid-cols-2 lg:grid-cols-3">
             {LV1_5_MACROS.map((m) => {
               const isCopied = copiedMacroId === m.id;
               return (
-                <li
+                <div
                   key={m.id}
-                  className="flex flex-col gap-3 px-5 py-4 transition-colors hover:bg-[#152038]/55 sm:flex-row sm:items-start sm:justify-between sm:px-6"
+                  className="flex flex-col justify-between gap-2.5 rounded-lg border border-slate-800 bg-[#0c1324] p-3.5"
                 >
-                  <div className="min-w-0 flex-1 space-y-1.5">
-                    <div className="flex flex-wrap items-center gap-2 text-xs text-slate-400">
-                      <span className="font-mono-code font-semibold text-amber-300">
+                  <div className="space-y-1.5">
+                    <div className="flex items-center justify-between gap-2 text-xs">
+                      <span className="font-semibold text-slate-100 truncate">{m.title}</span>
+                      <span className="font-mono-code text-[11px] font-semibold text-amber-300 shrink-0">
                         {m.unlockLevel}
                       </span>
-                      <span aria-hidden="true">·</span>
-                      <span className="font-semibold text-slate-100">{m.title}</span>
-                      <span aria-hidden="true">·</span>
-                      <span className="text-blue-300">{m.bindingHint}</span>
                     </div>
-                    <pre className="font-mono-code overflow-x-auto rounded-lg border border-slate-800 bg-[#090e1a] px-3 py-2 text-xs text-amber-200">
+                    <span className="text-[11px] font-medium text-blue-300 block truncate">
+                      {m.bindingHint}
+                    </span>
+                    <pre className="font-mono-code overflow-x-auto rounded border border-slate-800 bg-[#090e1a] p-2 text-xs text-amber-200 leading-tight">
                       {m.macro}
                     </pre>
-                    <p className="text-xs leading-relaxed text-slate-300">{m.note}</p>
+                    <p className="text-[11px] leading-relaxed text-slate-400">{m.note}</p>
                   </div>
 
                   <button
                     type="button"
                     onClick={() => handleCopyMacro(m.id, m.macro)}
                     aria-label={`Copy ${m.title}`}
-                    className="inline-flex items-center gap-1.5 self-start rounded-lg border border-blue-500/40 bg-blue-600/20 px-3.5 py-2 text-xs font-semibold text-blue-200 transition-colors hover:bg-blue-600/35 hover:text-white whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
+                    className="inline-flex w-full items-center justify-center gap-1.5 rounded-md border border-blue-500/40 bg-blue-600/20 py-1.5 text-xs font-semibold text-blue-200 transition-colors hover:bg-blue-600/35 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
                   >
                     {isCopied ? (
                       <>
@@ -704,56 +716,18 @@ export function LevelingGuidePage({
                     ) : (
                       <>
                         <Copy className="h-3.5 w-3.5" aria-hidden="true" />
-                        <span>Copy</span>
+                        <span>Copy Macro</span>
                       </>
                     )}
                   </button>
-                </li>
+                </div>
               );
             })}
-          </ul>
-        </section>
-
-        {/* Compact Future Benefits Payoff Strip */}
-        <section
-          aria-label="Future Benefits Earned in Level 1 to 5"
-          className="rounded-xl border border-slate-800 bg-[#111a2e] p-5 sm:p-6"
-        >
-          <div className="flex flex-col gap-2 border-b border-slate-800/80 pb-4 sm:flex-row sm:items-center sm:justify-between">
-            <div>
-              <h2 className="font-display text-base font-bold text-amber-300 sm:text-lg">
-                Future Benefits Earned During Lv. 1–5
-              </h2>
-              <p className="text-xs text-slate-400 sm:text-sm">
-                นิสัยและไอเทมจากช่วงเลเวล 1–5 ที่ช่วยให้ออกผจญภัยระยะยาวสบายขึ้นโดยไม่สปอยล์เนื้อเรื่อง
-              </p>
-            </div>
-            <button
-              type="button"
-              onClick={onGoToPrep}
-              className="inline-flex items-center gap-2 self-start rounded-lg bg-blue-600 px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-blue-500 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
-            >
-              <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-              <span>Go to Prep Checklist</span>
-            </button>
-          </div>
-
-          <div className="mt-4 grid grid-cols-1 gap-5 md:grid-cols-3">
-            {FUTURE_BENEFITS_LV1_5.map((benefit) => (
-              <div key={benefit.id} className="space-y-1.5">
-                <p className="font-mono-code text-[11px] font-medium text-emerald-300">
-                  {benefit.payoffWindow}
-                </p>
-                <h3 className="text-sm font-bold text-slate-100">
-                  <RichText text={benefit.title} enableLoreTooltips />
-                </h3>
-                <p className="text-xs leading-relaxed text-slate-300">
-                  <RichText text={benefit.detail} enableLoreTooltips />
-                </p>
-              </div>
-            ))}
           </div>
         </section>
+
+        {/* Lv 6–15 Post-Northshire Leveling Roadmap Horizontal Timeline */}
+        <Lv6To15RoadmapTimeline />
       </div>
     </LoreTooltipProvider>
   );
