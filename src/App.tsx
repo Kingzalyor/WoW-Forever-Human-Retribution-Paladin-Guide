@@ -10,6 +10,7 @@ import { HeaderHub } from './components/HeaderHub';
 import { LevelingGuidePage } from './components/LevelingGuidePage';
 import { LorePage } from './components/LorePage';
 import { OverviewPage } from './components/OverviewPage';
+import { PaladinKeybindsSection } from './components/PaladinKeybindsSection';
 import { PhaseSection } from './components/PhaseSection';
 import { PreLaunchToolkit } from './components/PreLaunchToolkit';
 import { Toast } from './components/Toast';
@@ -228,6 +229,10 @@ export default function App() {
           <main className="mx-auto w-full max-w-6xl flex-1 space-y-8 px-4 py-8 sm:px-6">
             <CriticalAlerts alerts={PREP_DATA.critical_alerts} />
 
+            <PaladinKeybindsSection />
+
+            <PreLaunchToolkit onCopyCommand={handleCopyCommand} />
+
             <section aria-label="Pre-Launch Setup Guide" className="space-y-5">
               <ToolbarControls
                 searchQuery={searchQuery}
@@ -273,8 +278,6 @@ export default function App() {
                 </div>
               )}
             </section>
-
-            <PreLaunchToolkit onCopyCommand={handleCopyCommand} />
           </main>
         </>
       ) : activePage === 'lore' ? (

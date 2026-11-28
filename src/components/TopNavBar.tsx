@@ -22,7 +22,7 @@ export function TopNavBar({ activePage, onSelectPage }: TopNavBarProps) {
         <button
           type="button"
           onClick={() => onSelectPage('overview')}
-          className="flex items-center gap-2 text-slate-100 hover:text-amber-300 transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 rounded-md"
+          className="flex min-w-0 flex-1 md:flex-initial items-center gap-2 text-left text-slate-100 hover:text-amber-300 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 rounded-md"
         >
           <svg
             className="h-5 w-5 sm:h-6 sm:w-6 shrink-0 text-amber-400"
@@ -43,7 +43,7 @@ export function TopNavBar({ activePage, onSelectPage }: TopNavBarProps) {
               strokeLinecap="round"
             />
           </svg>
-          <span className="font-display text-xs font-bold tracking-wide sm:text-base md:text-lg">
+          <span className="truncate font-display text-xs font-bold tracking-wide sm:text-sm lg:text-base">
             Human Retribution Paladin Completionist Guide
           </span>
         </button>

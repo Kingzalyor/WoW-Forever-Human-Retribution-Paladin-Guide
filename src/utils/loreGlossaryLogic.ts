@@ -11,7 +11,7 @@ interface TermPattern {
   entry: LoreGlossaryEntry;
 }
 
-const ASCII_WORD_CHAR_RE = /[A-Za-z0-9]/;
+const ASCII_WORD_CHAR_RE = /[A-Za-z0-9']/;
 const COORD_TOKEN_RE = /(\(\d{1,2}(?:\.\d+)?,\s*\d{1,2}(?:\.\d+)?\))/g;
 
 function isValidBoundary(text: string, start: number, end: number): boolean {

@@ -43,3 +43,46 @@ test('parseGlossarySegments supports per-block deduplication when enabled', () =
   );
   assert.equal(allSargerasMatches.length, 2);
 });
+
+test('parseGlossarySegments matches updated Era 1 cosmology and WoW: Forever terms', () => {
+  const text =
+    "The First Ones วางรากฐาน World-Soul ก่อนศึกที่ Nihilam, ต้นไม้โลก Elun'ahir, M'uru, Dimensius the All-Devouring, ดาบ Taeshalach, นักบุญ Mereldar, Danitha Morr ที่ Bandarion Keep, กลไก Twist of Light, Sword Specialization และดันเจี้ยน Shaper's Terrace";
+  const segments = parseGlossarySegments(text, LORE_GLOSSARY_ENTRIES);
+  const matched = segments.filter((s) => s.kind === 'glossary').map((s) => s.content);
+
+  assert.ok(matched.includes('The First Ones'));
+  assert.ok(matched.includes('World-Soul'));
+  assert.ok(matched.includes('Nihilam'));
+  assert.ok(matched.includes("Elun'ahir"));
+  assert.ok(matched.includes("M'uru"));
+  assert.ok(matched.includes('Dimensius the All-Devouring'));
+  assert.ok(matched.includes('Taeshalach'));
+  assert.ok(matched.includes('Mereldar'));
+  assert.ok(matched.includes('Danitha Morr'));
+  assert.ok(matched.includes('Bandarion Keep'));
+  assert.ok(matched.includes('Twist of Light'));
+  assert.ok(matched.includes('Sword Specialization'));
+  assert.ok(matched.includes("Shaper's Terrace"));
+});
+
+test('parseGlossarySegments matches Era 2 Black Empire, Ordering, and Forever terms cleanly', () => {
+  const text =
+    'Elemental Lords ถูกเนรเทศสู่ Elemental Plane, เผ่า Aqir แตกเป็น Qiraji แห่ง Ahn\'Qiraj และ Nerubians, ส่วน Archaedas พา Discs of Norgannon ไปยัง Uldaman หลังศึก Galakrond และ Blackwing Lair ของ Nefarian';
+  const segments = parseGlossarySegments(text, LORE_GLOSSARY_ENTRIES);
+  const matched = segments.filter((s) => s.kind === 'glossary').map((s) => s.content);
+
+  assert.ok(matched.includes('Elemental Lords'));
+  assert.ok(matched.includes('Elemental Plane'));
+  assert.ok(matched.includes('Aqir'));
+  assert.ok(matched.includes("Ahn'Qiraj"));
+  assert.ok(matched.includes('Nerubians'));
+  assert.ok(matched.includes('Archaedas'));
+  assert.ok(matched.includes('Discs of Norgannon'));
+  assert.ok(matched.includes('Galakrond'));
+  assert.ok(matched.includes('Nefarian'));
+
+  const nalakSegments = parseGlossarySegments("Engine of Nalak'sha และพลังมืด Sha", LORE_GLOSSARY_ENTRIES);
+  const nalakMatched = nalakSegments.filter((s) => s.kind === 'glossary');
+  assert.ok(nalakMatched.some((s) => s.content === "Engine of Nalak'sha"));
+  assert.ok(nalakMatched.some((s) => s.content === 'Sha' && s.entry?.id === 'gloss-yshaarj-sha'));
+});

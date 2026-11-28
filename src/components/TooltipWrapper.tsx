@@ -239,7 +239,7 @@ export function GlossaryTooltipProvider({ children }: { children: ReactNode }) {
               left: `${coords.left}px`,
               width: `${coords.width}px`,
             }}
-            className={`fixed z-50 rounded-xl border border-amber-500/50 bg-[#0b1222] p-4 text-left shadow-2xl shadow-black/90 ring-1 ring-amber-400/20 transition-opacity duration-150 ${
+            className={`fixed z-50 rounded-xl border border-amber-500/50 bg-[#0b1222] p-4 text-left shadow-2xl shadow-black/90 ring-1 ring-amber-400/20 ${
               coords.ready ? 'opacity-100' : 'opacity-0 pointer-events-none'
             }`}
           >

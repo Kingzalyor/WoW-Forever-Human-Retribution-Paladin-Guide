@@ -7,6 +7,7 @@ import {
 import { useMemo, useState } from 'react';
 import { LORE_ERAS } from '../data/loreData';
 import { filterLoreEras } from '../utils/loreLogic';
+import { Era1CosmologyTimeline } from './Era1CosmologyTimeline';
 import { GlossaryTooltipProvider, TooltipWrapper } from './TooltipWrapper';
 
 export function LorePage() {
@@ -34,7 +35,7 @@ export function LorePage() {
               Warcraft Lore: Birth of the Cosmos to WoW Forever
             </h1>
             <p className="text-sm leading-relaxed text-slate-300 sm:text-base">
-              ไทม์ไลน์ทางการ 7 ยุคสมัยของจักรวาล Warcraft (อ้างอิง Warcraft: Chronicle) ตั้งแต่การปะทะกันของ Light และ Void, Black Empire, Ancient Kalimdor, สงครามทั้งสามครั้ง จนถึงจุดเริ่มต้นของ Human Paladin ใน WoW: Forever ปีที่ 25 ADP
+              ไทม์ไลน์ทางการ 7 ยุคสมัยของจักรวาล Warcraft (อ้างอิง Warcraft: Chronicle) ตั้งแต่การปะทะกันของ Light และ Void, Black Empire, Ancient Kalimdor, First War, Second War และ Third War จนถึงจุดเริ่มต้นของ Human Paladin ใน WoW: Forever ปีที่ 25 ADP
             </p>
           </div>
 
@@ -163,7 +164,7 @@ export function LorePage() {
                   </div>
 
                   {/* Narrative Paragraphs */}
-                  <div className="space-y-3.5 text-sm leading-[1.85] text-slate-200">
+                  <div className="max-w-3xl space-y-3.5 text-sm leading-[1.85] text-slate-200">
                     {era.paragraphs.map((para, pIdx) => (
                       <p key={pIdx}>
                         <TooltipWrapper text={para} />
@@ -171,15 +172,205 @@ export function LorePage() {
                     ))}
                   </div>
 
+                  {/* Interactive Visual Timeline Diagram for Era 1 */}
+                  {era.id === 'era_1' && <Era1CosmologyTimeline />}
+
+                  {/* Structured Era Chapters (Editorial Flow with Hairline Dividers) */}
+                  {era.sections && era.sections.length > 0 && (
+                    <div className="space-y-6 border-t border-slate-800/80 pt-5">
+                      {era.sections.map((section, sIdx) => (
+                        <section
+                          key={section.heading}
+                          id={`${era.id.replace('_', '')}-sec-${sIdx}`}
+                          className="scroll-mt-6 space-y-3 border-t border-slate-800/60 pt-5 first:border-t-0 first:pt-0"
+                        >
+                          <h3 className="text-sm font-bold tracking-tight text-blue-200 sm:text-base">
+                            <TooltipWrapper text={section.heading} />
+                          </h3>
+
+                          {section.lead && (
+                            <p className="max-w-3xl text-sm leading-[1.85] text-slate-300">
+                              <TooltipWrapper text={section.lead} />
+                            </p>
+                          )}
+
+                          <ul className="space-y-2.5 text-sm leading-[1.8] text-slate-200">
+                            {section.points.map((point, ptIdx) => (
+                              <li key={ptIdx} className="flex items-start gap-2.5">
+                                <span
+                                  aria-hidden="true"
+                                  className="mt-2.5 h-1.5 w-1.5 shrink-0 rounded-full bg-amber-400/80"
+                                />
+                                <span className="min-w-0">
+                                  <TooltipWrapper text={point} />
+                                </span>
+                              </li>
+                            ))}
+                          </ul>
+
+                          {section.table && (
+                            <div className="pt-1">
+                              {section.table.caption && (
+                                <p className="mb-2 text-xs font-medium text-slate-400">
+                                  {section.table.caption}
+                                </p>
+                              )}
+                              <div className="overflow-x-auto rounded-lg border border-slate-800/90 bg-[#090e1a]/75">
+                                <table className="w-full min-w-[640px] border-collapse text-left text-xs leading-relaxed sm:text-sm">
+                                  <thead>
+                                    <tr className="border-b border-slate-800 bg-[#10192f] text-amber-200">
+                                      {section.table.headers.map((header, hIdx) => (
+                                        <th
+                                          key={header}
+                                          scope="col"
+                                          className={`px-3.5 py-2.5 font-semibold tracking-tight ${
+                                            hIdx === 0 ? 'min-w-[140px] sm:min-w-[170px]' : ''
+                                          }`}
+                                        >
+                                          {header}
+                                        </th>
+                                      ))}
+                                    </tr>
+                                  </thead>
+                                  <tbody className="divide-y divide-slate-800/75 text-slate-200">
+                                    {section.table.rows.map((row, rIdx) => (
+                                      <tr
+                                        key={rIdx}
+                                        className="align-top transition-colors hover:bg-[#10192f]/45"
+                                      >
+                                        {row.map((cell, cIdx) => (
+                                          <td
+                                            key={cIdx}
+                                            className={`px-3.5 py-2.5 tabular-nums ${
+                                              cIdx === 0
+                                                ? 'min-w-[140px] font-semibold text-amber-100 sm:min-w-[170px] sm:whitespace-nowrap'
+                                                : 'text-slate-300'
+                                            }`}
+                                          >
+                                            <TooltipWrapper text={cell} />
+                                          </td>
+                                        ))}
+                                      </tr>
+                                    ))}
+                                  </tbody>
+                                </table>
+                              </div>
+                            </div>
+                          )}
+
+                          {section.note && (
+                            <p className="border-t border-slate-800/70 pt-3 text-xs leading-[1.75] text-slate-400">
+                              <TooltipWrapper text={section.note} />
+                            </p>
+                          )}
+                        </section>
+                      ))}
+                    </div>
+                  )}
+
                   {/* Paladin / WoW Forever Connection */}
-                  <div className="rounded-lg border border-amber-500/25 bg-amber-950/15 p-4">
+                  <div
+                    id={`${era.id.replace('_', '')}-paladin-section`}
+                    className="scroll-mt-6 rounded-lg border border-amber-500/25 bg-amber-950/15 p-4 sm:p-5"
+                  >
                     <div className="flex items-center gap-2 text-xs font-semibold text-amber-300">
                       <Shield className="h-4 w-4 shrink-0" aria-hidden="true" />
                       <span>ความเชื่อมโยงถึง Human Paladin ใน WoW: Forever</span>
                     </div>
-                    <p className="mt-1.5 text-xs leading-[1.75] text-slate-300 sm:text-sm">
+                    <p className="mt-1.5 max-w-3xl text-xs leading-[1.8] text-slate-200 sm:text-sm">
                       <TooltipWrapper text={era.paladinConnection} />
                     </p>
+
+                    {era.paladinSections && era.paladinSections.length > 0 && (
+                      <div className="mt-4 space-y-5 border-t border-amber-500/20 pt-4">
+                        {era.paladinSections.map((sub) => (
+                          <div
+                            key={sub.heading}
+                            className="space-y-2.5 border-t border-amber-500/15 pt-4 first:border-t-0 first:pt-0"
+                          >
+                            <h3 className="text-xs font-bold tracking-wide text-amber-200 sm:text-sm">
+                              <TooltipWrapper text={sub.heading} />
+                            </h3>
+
+                            {sub.lead && (
+                              <p className="max-w-3xl text-xs leading-[1.8] text-slate-300 sm:text-sm">
+                                <TooltipWrapper text={sub.lead} />
+                              </p>
+                            )}
+
+                            <ul className="space-y-2 text-xs leading-[1.75] text-slate-300 sm:text-sm">
+                              {sub.points.map((pt, idx) => (
+                                <li key={idx} className="flex items-start gap-2.5">
+                                  <span
+                                    aria-hidden="true"
+                                    className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-amber-400/75"
+                                  />
+                                  <span className="min-w-0">
+                                    <TooltipWrapper text={pt} />
+                                  </span>
+                                </li>
+                              ))}
+                            </ul>
+
+                            {sub.table && (
+                              <div className="pt-1.5">
+                                {sub.table.caption && (
+                                  <p className="mb-2 text-xs font-medium text-amber-200/80">
+                                    {sub.table.caption}
+                                  </p>
+                                )}
+                                <div className="overflow-x-auto rounded-lg border border-amber-500/25 bg-[#090e1a]/80">
+                                  <table className="w-full min-w-[640px] border-collapse text-left text-xs leading-relaxed sm:text-sm">
+                                    <thead>
+                                      <tr className="border-b border-amber-500/20 bg-[#141f36] text-amber-200">
+                                        {sub.table.headers.map((header, hIdx) => (
+                                          <th
+                                            key={header}
+                                            scope="col"
+                                            className={`px-3.5 py-2.5 font-semibold tracking-tight ${
+                                              hIdx === 0 ? 'min-w-[155px] sm:min-w-[185px]' : ''
+                                            }`}
+                                          >
+                                            {header}
+                                          </th>
+                                        ))}
+                                      </tr>
+                                    </thead>
+                                    <tbody className="divide-y divide-slate-800/75 text-slate-200">
+                                      {sub.table.rows.map((row, rIdx) => (
+                                        <tr
+                                          key={rIdx}
+                                          className="align-top transition-colors hover:bg-[#141f36]/45"
+                                        >
+                                          {row.map((cell, cIdx) => (
+                                            <td
+                                              key={cIdx}
+                                              className={`px-3.5 py-2.5 tabular-nums ${
+                                                cIdx === 0
+                                                  ? 'min-w-[155px] font-semibold text-amber-100 sm:min-w-[185px]'
+                                                  : 'text-slate-300'
+                                              }`}
+                                            >
+                                              <TooltipWrapper text={cell} />
+                                            </td>
+                                          ))}
+                                        </tr>
+                                      ))}
+                                    </tbody>
+                                  </table>
+                                </div>
+                              </div>
+                            )}
+
+                            {sub.note && (
+                              <p className="border-t border-amber-500/15 pt-3 text-xs leading-[1.75] text-slate-300/90">
+                                <TooltipWrapper text={sub.note} />
+                              </p>
+                            )}
+                          </div>
+                        ))}
+                      </div>
+                    )}
                   </div>
                 </div>
               </article>

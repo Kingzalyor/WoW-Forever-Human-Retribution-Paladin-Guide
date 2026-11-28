@@ -191,12 +191,12 @@ export const PALADIN_MACROS: PaladinMacroEntry[] = [
 
 export const PREP_DATA: PrepData = {
   app_meta: {
-    title: 'WoW: Forever (2026) — คู่มือเตรียมความพร้อม Human Paladin (Pre-Launch, Bank Alt, GameSir & Lv 1–15 Roadmap)',
-    scope: 'Human Paladin Companion Hub (PvE · GameSir Nova 2 Lite · Lore Completionist)',
+    title: 'World of Warcraft: Forever (2026) — คู่มือเตรียมความพร้อม Addons (Questie Primary), GameSir Nova 2 Lite & Macro Lv 1–20',
+    scope: 'Human Retribution Paladin Completionist Hub (PvE · GameSir Nova 2 Lite · Lv 1–20 Setup)',
     profile: {
       main_character: 'Human Paladin (ตัวละครหลักเดียวตลอดไป)',
       alt_character: '1 Alliance Bank Alt หน้า Auction House',
-      hardware_and_ui: 'GameSir Nova 2 Lite (L4=D-Pad Left, R4=D-Pad Right) + Blizzard Native Gamepad UI',
+      hardware_and_ui: 'GameSir Nova 2 Lite (L4=D-Pad Left, R4=D-Pad Right) + Blizzard Native Gamepad UI (PadForge Optional)',
       network_target: 'Ping ~150 ms',
     },
   },
@@ -328,29 +328,29 @@ export const PREP_DATA: PrepData = {
         {
           id: 'B3',
           tag: 'Options',
-          title: 'ตั้งค่า Esc -> Options หมวดสำคัญสำหรับ Controller',
+          title: 'ตั้งค่า Esc -> Options หมวดสำคัญสำหรับ Controller & Swing',
           description:
-            'ตั้ง Follow Camera = Never | Max Camera Distance = Max | Sticky Targeting = OFF | Auto Loot = ON | Combine Bags = ON | Status Text = Both | Target of Target = ON | Personal Resource Display = ON | Low-Health Flash = ON | Built-in Swing Timer = ON | Optimize Network for Speed = ON',
+            'ตั้ง Follow Camera = Never | Max Camera Distance = Max | Sticky Targeting = OFF | Auto Loot = ON | Combine Bags = ON | Status Text = Both | Target of Target = ON | Personal Resource Display = ON | Low-Health Flash = ON | Built-in Swing Timer = ON (หรือใช้ Addon ForeverSwing แทน) | Optimize Network for Speed = ON',
           commands: [],
           tip: 'เปิด Auto Loot และ Combine Bags ช่วยให้เล่นผ่านจอย GameSir ได้ลื่นไหล ไม่ต้องใช้เมาส์คลิกเก็บของ',
         },
         {
           id: 'B4',
           tag: 'Gamepad & Edit Mode',
-          title: 'จัด Edit Mode (แก้บั๊กล็อกโปรไฟล์) และตั้งค่า Gamepad UI',
+          title: 'จัด Edit Mode (แก้บั๊กล็อกโปรไฟล์) และตั้งค่า Gamepad UI / PadForge',
           description:
-            'ปิด Enable Gamepad UI ชั่วคราวก่อนเข้าไปจัด/เซฟหน้าต่างหลักใน Edit Mode (Modern Preset) จากนั้นเปิด Enable Gamepad UI กลับมาตั้งค่า: Movement Face Angle Combat = 105–180, Back Pedal Stick Threshold = 0.65, Press and Hold Casting = ON, Soft Target Enemy & Interact = ON และเปิด Compact Mode บนแถบสกิลจอย',
+            'ปิด Enable Gamepad UI ชั่วคราวก่อนเข้าไปจัด/เซฟหน้าต่างหลักใน Edit Mode (Modern Preset) จากนั้นเปิด Enable Gamepad UI กลับมาตั้งค่า: Movement Face Angle Combat = 105–180, Back Pedal Stick Threshold = 0.65, Press and Hold Casting = ON, Soft Target Enemy & Interact = ON และเปิด Compact Mode บนแถบสกิลจอย (หากลง PadForge ให้คง Narcissus_GamePad = Disabled)',
           commands: [],
           tip: 'ต้องปิด Gamepad UI ก่อนจัด Edit Mode ทุกครั้ง มิฉะนั้น UI จะล็อกไม่ยอมให้ย้ายเฟรม',
         },
         {
           id: 'B5',
-          tag: 'Quick Test',
-          title: 'ทดสอบปุ่ม Interact (X), Macro /startattack และเสียงพากย์กับ NPC ตัวแรก',
+          tag: 'Addon Sync & Test',
+          title: 'จูน Questie-Primary, ปิด Auto-Quest ใน Leatrix_Plus และเทส Spoken + R4',
           description:
-            'เลือก Blizzard Tracker ใน Pop-up แรกของ Questie, Mute เสียง BugSack แล้วเดินไปกด X คุยกับ Deputy Willem (48.2, 42.9) เพื่อเทส DialogueUI + Spoken (Audio Ducking) และกด R4 เทส Macro /startattack',
+            'เลือก Blizzard Tracker ใน Pop-up แรกของ Questie, ปิด Gathering/Herbs/Ores ใน Questie เพื่อให้ GatherLite ดูแลแทน, ปิด Automate Quests ใน /ltp (เพื่อไม่ข้ามเสียง Spoken), ปิดหมุดแผนที่ของ ATT/BtWQuests และ Mute เสียง BugSack จากนั้นเดินไปกด X คุยกับ Deputy Willem (48.2, 42.9) และกด R4 เทส Macro /startattack',
           commands: [],
-          tip: 'สังเกตเสียงพากย์ Spoken Places จะดังแทรกเบาลงอัตโนมัติ (Audio Ducking) ยืนยันว่า Addon ทำงานสมบูรณ์',
+          tip: 'สังเกตเสียงพากย์ Spoken Places จะดังแทรกเบาลงอัตโนมัติ (Audio Ducking) ยืนยันว่า Addon ทำงานสมบูรณ์โดยไม่ทับซ้อนกัน',
         },
       ],
     },
@@ -426,35 +426,35 @@ export const PREP_DATA: PrepData = {
     },
     {
       phase_id: 'phase_d',
-      title: 'Phase D: แผนต่อยอดหลังพ้นเลเวล 5 สู่เลเวล 15 และระบบระยะยาว',
-      subtitle: 'สิ่งที่ต้องเตรียมตัวเมื่อเข้าสู่ Goldshire, Ironforge และดันเจี้ยนแรกของ Forever',
+      title: 'Phase D: แผนต่อยอดหลังพ้นเลเวล 5 สู่เลเวล 20 และระบบระยะยาว',
+      subtitle: 'ตารางเรียนสกิล Lv 4–20, Talents Retribution, ดันเจี้ยนช่วงต้น และการจัด Action Bar จอย',
       items: [
         {
           id: 'D1',
-          tag: 'Trainer Schedule',
-          title: 'กลับหาครูฝึกทุกเลเวลคู่ (Brother Wilhelm ใน Goldshire)',
+          tag: 'Trainer Lv 4–20',
+          title: 'กลับหาครูฝึกทุกเลเวลคู่ (Goldshire / Stormwind Cathedral)',
           description:
-            'Lv 4: Judgement (Off-GCD) + Blessing of Might (1 ชม.) | Lv 6: Holy Strike + Seal of the Crusader + Divine Protection | Lv 8: Hammer of Justice + Purify | Lv 10: Righteous Fury + Seal of Fury + Lay on Hands (CD 20 นาที) + Blessing of Protection | Lv 12: เควสต์ Tome of Divinity รับ Redemption | Lv 14: Blessing of Wisdom (1 ชม.)',
+            'Lv 4: Judgement + Blessing of Might | Lv 6: Holy Strike + Seal of the Crusader + Divine Protection | Lv 8: Hammer of Justice + Purify | Lv 10: Seal of Fury + Lay on Hands + Blessing of Protection | Lv 12: เควสต์ Tome of Divinity รับ Redemption | Lv 14: Blessing of Wisdom + Retribution Aura | Lv 16: Righteous Fury | Lv 18: Blessing of Freedom | Lv 20: Consecration + Flash of Light + Exorcism + Blessing of Kings + เควสต์อาวุธค้อนสีฟ้า Verigan’s Fist (ส่วน Mount ปลดล็อกที่ Lv 40)',
           commands: [],
-          tip: 'อย่าลืมแวะกลับหาครูฝึกทุกเลเวลคู่ (Lv 4, 6, 8, 10...) และอย่าลืมลากสกิลใหม่ที่เรียนเสร็จลงใส่ Action Bar จอยเองทุกครั้ง',
+          tip: 'อย่าลืมแวะกลับหาครูฝึกทุกเลเวลคู่ (Lv 4, 6, 8, 10... ถึง Lv 20) และลากสกิลหรือ Macro ใหม่ลงช่อง LT/RT บน Action Bar จอยด้วยตัวเองทุกครั้ง',
         },
         {
           id: 'D2',
-          tag: 'Talents Lv 10–15',
-          title: 'ลงพรสวรรค์ 5 แต้มแรกใน Benediction 5/5 และ Sanctified Judgement',
+          tag: 'Talents Lv 10–20',
+          title: 'วางแต้ม Retribution สู่ Seal of Command ที่เลเวล 20',
           description:
-            'ปลดล็อก Talent ที่เลเวล 10: ให้นำแต้มเลเวล 10–14 ลงสาย Retribution ที่ Benediction 5/5 (ลดต้นทุน Mana ท่าฉับพลันทั้งหมด) และเลเวล 15 ต่อด้วย Sanctified Judgement เพื่อคืน Mana ทุกครั้งที่กด Judgement',
+            'ปลดล็อก Talent ที่เลเวล 10: ลง Benediction 5/5 (Lv 10–14) เพื่อลด Mana ท่าฉับพลันทั้งหมด → ต่อด้วย Sanctified Judgement / Improved Blessing of Might (Lv 15–19) → และปลดล็อก Seal of Command ที่เลเวล 20 เพื่อเปลี่ยนจาก Seal of Righteousness ไปใช้คู่กับอาวุธ 2H ช้า + ForeverSwing',
           commands: [],
-          tip: 'การอัป Benediction 5/5 จะช่วยประหยัด Mana มหาศาล ทำให้ไม่ต้องนั่งดื่มน้ำบ่อยระหว่างเก็บเลเวลเดี่ยว',
+          tip: 'การอัป Benediction 5/5 ก่อนต่อด้วย Seal of Command ที่ Lv 20 ช่วยให้ประหยัด Mana มหาศาลและเพิ่มดาเมจ Holy Burst ช่วงลงดันเจี้ยน',
         },
         {
           id: 'D3',
-          tag: 'First Dungeons',
-          title: 'เตรียมตัวลงดันเจี้ยนใหม่ของ Forever ที่เลเวล 13–15',
+          tag: 'Dungeons Lv 13–20',
+          title: 'เตรียมตัวลง Hall of Thanes, Ruins of Lordaeron และ The Deadmines',
           description:
-            'ดันเจี้ยนแรกคือ Hall of Thanes (Lv 13–18 ใน Ironforge นั่งรถไฟ Deeprun Tram จาก Stormwind ไปได้ง่าย) ตามด้วย Ruins of Lordaeron (Lv 15–20) โดย XP จากเควสต์ในดันเจี้ยนถูกปรับให้สูงมาก; หากรับหน้าที่ Tank ให้สลับไปถืออาวุธ 1H ความเร็วสูงคู่โล่ + เปิด Righteous Fury และ Seal of Fury',
+            'ดันเจี้ยนแรกคือ Hall of Thanes (Lv 13–18 ใน Ironforge นั่งรถไฟ Deeprun Tram จาก Stormwind) ตามด้วย Ruins of Lordaeron (Lv 15–20) และ The Deadmines ใน Westfall (Lv 17–21) ใช้คำสั่ง /ofa (OneForAll) เช็กบอส/ดรอป และให้ DBM-Party-Forever + CompactRaidFrames ช่วยคุมสถานการณ์; หากรับหน้าที่ Tank ให้ถือ 1H ไว + โล่ เปิด Righteous Fury + Seal of Fury และกด Consecration (Lv 20)',
           commands: [],
-          tip: 'Hall of Thanes มีเควสต์ภายในดันเจี้ยนที่ให้ไอเทมสีฟ้าคุ้มค่ามาก แนะนำให้หาตี้ลงอย่างน้อย 1 รอบเมื่อถึงเลเวล 13',
+          tip: 'Hall of Thanes และ Deadmines มีเควสต์อาวุธ/เกราะสีฟ้าคุ้มค่ามาก แนะนำให้เตรียม Macro [@player] Purify และ Blessing of Protection บน LT+X / LT+L4 ให้พร้อมก่อนเข้าดันเจี้ยน',
         },
         {
           id: 'D4',
