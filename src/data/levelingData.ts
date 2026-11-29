@@ -45,6 +45,7 @@ export interface LevelingStage {
   prerequisiteStepIds?: string[];
   unlocksStepIds?: string[];
   dependencyNote?: string;
+  isServerQuirk?: boolean;
 }
 
 export interface FutureBenefitSummary {
@@ -502,6 +503,7 @@ export const LEVELING_STAGES_LV1_5: LevelingStage[] = [
     prerequisiteStepIds: ['stage-1'],
     unlocksStepIds: ['stage-9'],
     dependencyNote: '⚠️ กฎเฉพาะ WoW: Forever: ต้องส่งเควสต์ Brotherhood of Thieves (ผ้าโพกแดง 12 ผืน) กับ Deputy Willem ให้เสร็จก่อน เควสต์ Milly Osworth (Step 9) จึงจะปรากฏ!',
+    isServerQuirk: true,
   },
   {
     id: 'stage-9',
@@ -532,6 +534,7 @@ export const LEVELING_STAGES_LV1_5: LevelingStage[] = [
     prerequisiteStepIds: ['stage-8'],
     unlocksStepIds: ['stage-11'],
     dependencyNote: '⚠️ ติดเงื่อนไขสำคัญจาก Step 8: เควสต์ Milly Osworth ถูกล็อกไว้จนกว่าจะส่ง Brotherhood of Thieves สำเร็จ (Nov 2026 Quirk)',
+    isServerQuirk: true,
   },
   {
     id: 'stage-10',

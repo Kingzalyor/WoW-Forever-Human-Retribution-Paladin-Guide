@@ -184,3 +184,13 @@ test('Lv 1-5 guide includes Forever 2026 research and strictly avoids Lv 6+ spoi
   assert.ok(allText.includes('The Adventurer'));
   assert.ok(allText.includes('Croaky'));
 });
+
+test('isServerQuirk is explicitly set on stage-8 and stage-9 (Brotherhood & Milly quirk)', () => {
+  const stage8 = LEVELING_STAGES_LV1_5.find((s) => s.id === 'stage-8');
+  const stage9 = LEVELING_STAGES_LV1_5.find((s) => s.id === 'stage-9');
+  const stage1 = LEVELING_STAGES_LV1_5.find((s) => s.id === 'stage-1');
+
+  assert.equal(stage8?.isServerQuirk, true);
+  assert.equal(stage9?.isServerQuirk, true);
+  assert.equal(stage1?.isServerQuirk, undefined);
+});

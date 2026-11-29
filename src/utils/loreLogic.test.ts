@@ -14,21 +14,28 @@ test('filterLoreEras searches across all 7 official eras accurately', () => {
     ['era_1', 'era_2']
   );
 
+  const searchCulling = filterLoreEras(LORE_ERAS, 'Culling');
+  assert.equal(searchCulling.length, 1);
+  assert.equal(searchCulling[0].id, 'era_6');
+
   const searchArthas = filterLoreEras(LORE_ERAS, 'Arthas');
-  assert.equal(searchArthas.length, 1);
-  assert.equal(searchArthas[0].id, 'era_6');
+  assert.equal(searchArthas.length, 2);
+  assert.deepEqual(
+    searchArthas.map((e) => e.id),
+    ['era_5', 'era_6']
+  );
 
   const searchOnyxia = filterLoreEras(LORE_ERAS, 'Onyxia');
   assert.equal(searchOnyxia.length, 1);
   assert.equal(searchOnyxia[0].id, 'era_7');
 
-  const searchElunahir = filterLoreEras(LORE_ERAS, "Elun'ahir");
-  assert.equal(searchElunahir.length, 1);
-  assert.equal(searchElunahir[0].id, 'era_1');
+  const searchThoradin = filterLoreEras(LORE_ERAS, 'Thoradin');
+  assert.equal(searchThoradin.length, 1);
+  assert.equal(searchThoradin[0].id, 'era_4');
 
-  const searchBandarion = filterLoreEras(LORE_ERAS, 'Bandarion Keep');
-  assert.equal(searchBandarion.length, 1);
-  assert.equal(searchBandarion[0].id, 'era_1');
+  const searchTuralyon = filterLoreEras(LORE_ERAS, 'Turalyon');
+  assert.equal(searchTuralyon.length, 1);
+  assert.equal(searchTuralyon[0].id, 'era_5');
 
   const searchTableCell = filterLoreEras(LORE_ERAS, 'Wolfsbane');
   assert.equal(searchTableCell.length, 1);
@@ -48,7 +55,7 @@ test('filterLoreEras searches across all 7 official eras accurately', () => {
 
   const era2 = LORE_ERAS.find((e) => e.id === 'era_2');
   assert.ok(era2);
-  assert.equal(era2.sections?.length, 4);
+  assert.equal(era2.sections?.length, 5);
   assert.equal(era2.paladinSections?.length, 2);
 
   const searchGalakrond = filterLoreEras(LORE_ERAS, 'Galakrond');
